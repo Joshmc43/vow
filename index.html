@@ -76,6 +76,14 @@ video{width:100%;max-height:60vh;border-radius:10px;background:#000;margin-top:1
 .d.sel{outline:3px solid var(--gold);outline-offset:1px}
 .key{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:13px;color:var(--mute)}
 .key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.mile{display:inline-block;margin-top:14px;background:var(--gold);color:#1a1300;font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px}
+.rxbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rx{min-height:44px;min-width:56px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px Archivo,sans-serif;cursor:pointer}
+.rx b{font-size:14px}
+.rx.on{border-color:var(--gold);background:light-dark(#fff7dd,#2a2410)}
+.cm{margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:15px;overflow-wrap:anywhere}
+.cmrow{display:flex;gap:8px;margin-top:12px}
+.cmrow input{flex:1}
 .crewrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .crewrow:first-child{border-top:0}
 .x{background:none;border:0;color:var(--red);font:700 15px Archivo,sans-serif;min-height:44px;cursor:pointer}
@@ -118,16 +126,19 @@ const C=window.VOW_CONFIG||{};
 if(!C.url||C.url.includes('YOUR-')){$('#main').innerHTML='<div class="card"><h2>Not set up yet.</h2><p>Put your Supabase URL and key in config.js.</p></div>';throw new Error('config')}
 const sb=window.supabase.createClient(C.url,C.key);
 
+let reacts={};
 let me=null,myName='',viewing=null,person={name:''},goalsList=[],following=[],myCrew=[];
 let view='home',gid=null,sel=null,cal=null,draft={note:'',worked:'',didnt:''},urls={},lastKey='',editName=false;
 const mine=()=>me&&viewing===me.id;
 
 // ---------- data ----------
 async function loadPerson(uid){
-  const [p,g,c]=await Promise.all([
+  const [p,g,c,rx]=await Promise.all([
     sb.from('profiles').select('name').eq('id',uid).maybeSingle(),
     sb.from('goals').select('*').eq('owner',uid).order('created_at'),
-    sb.from('checkins').select('goal_id,day,note,video_path,created_at').eq('owner',uid)]);
+    sb.from('checkins').select('id,goal_id,day,note,video_path,created_at').eq('owner',uid),
+    sb.from('reactions').select('id,checkin_id,author,author_name,kind,comment,created_at').eq('owner',uid).order('created_at')]);
+  reacts={};for(const r of rx.data||[])(reacts[r.checkin_id]??=[]).push(r);
   if(g.error)throw g.error;
   person={name:p.data?.name||''};
   const byGoal={};for(const r of c.data||[])(byGoal[r.goal_id]??={})[r.day]=r;
@@ -176,6 +187,24 @@ async function hydrate(){
   }
 }
 
+// ---------- reactions ----------
+const KINDS=[['fire','🔥'],['strong','💪'],['fist','👊'],['clap','👏']];
+const MILES={1:'Day 1 · First check-in',7:'One week',14:'Two weeks',30:'30 days',50:'50 days',60:'60 days',90:'90 days',100:'100 days'};
+function milestone(i,g){const n=i+1;if(n===g.days&&n>1)return'Final day';return MILES[n]||''}
+function reactBlock(c,i,g){
+  if(!c||!c.id)return'';
+  const list=reacts[c.id]||[],mineR=k=>list.find(r=>r.kind===k&&r.author===me.id);
+  const m=milestone(i,g);
+  const btns=KINDS.map(([k,e])=>{const n=list.filter(r=>r.kind===k).length,on=!!mineR(k);
+    return`<button class="rx${on?' on':''}" data-react="${k}" data-ci="${esc(c.id)}" aria-pressed="${on}" aria-label="${k}">${e}${n?` <b>${n}</b>`:''}</button>`}).join('');
+  const who=[...new Set(list.filter(r=>r.kind!=='comment').map(r=>r.author===me.id?'You':(r.author_name||'A mate')))];
+  const coms=list.filter(r=>r.kind==='comment');
+  return`${m?`<div class="mile">${esc(m)}</div>`:''}<div class="rxbar">${btns}</div>
+  ${who.length?`<p class="small mute" style="margin:6px 0 0">${esc(who.slice(0,4).join(', '))}${who.length>4?` +${who.length-4}`:''} reacted</p>`:''}
+  ${coms.map(r=>`<div class="cm"><b>${esc(r.author===me.id?'You':(r.author_name||'A mate'))}</b> ${esc(r.comment)}${r.author===me.id?` <button class="x" data-delc="${esc(r.id)}" style="min-height:0;font-size:13px">delete</button>`:''}</div>`).join('')}
+  <div class="cmrow"><input type="text" id="cm-${esc(c.id)}" maxlength="280" placeholder="${mine()?'Reply to your crew…':'Say something to him…'}"><button class="btn" data-comment="${esc(c.id)}" style="min-height:44px;padding:0 16px">Send</button></div>`;
+}
+
 // ---------- views ----------
 function head(){
   const h=$('#head');
@@ -215,7 +244,7 @@ function homeView(){
   else h+=`<div class="sechead"><h2>${mine()?'Your vows':esc((person.name||'Their')+'’s vows')}</h2>${mine()?'<button class="btn" id="add" style="min-height:44px;padding:0 16px">+ New vow</button>':''}</div>
   ${all.map(g=>{const st=stats(days(g)),w=n=>(n/g.days*100).toFixed(1)+'%';
     return`<button class="goal" data-g="${esc(g.id)}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>${esc(g.title)}</h3>${pill(g)}</div>
-    <div class="meta"><span>${g.closed?`${nice(g.start)} – ${nice(endD(g))}`:`Day ${dayNo(g)} of ${g.days}`}</span><span>${st.done} ✓ · ${st.blips} ✕ · streak ${st.streak}</span></div>
+    <div class="meta"><span>${g.closed?`${nice(g.start)} – ${nice(endD(g))}`:`Day ${dayNo(g)} of ${g.days}`}</span><span>${st.done} ✓ · ${st.blips} ✕ · streak ${st.streak}${(()=>{const tc=g.checkins[today()],n=tc&&tc.id?(reacts[tc.id]||[]).length:0;return n?` · ${n} ${n===1?'reaction':'reactions'} today`:''})()}</span></div>
     <div class="bar"><i style="width:${w(st.done)};background:var(--done)"></i><i style="width:${w(st.blips)};background:var(--red)"></i></div></button>`}).join('')}`;
   if(mine()){
     h+=`<div class="sechead"><h2>Your crew</h2><button class="btn alt" id="crew" style="min-height:44px;padding:0 16px">${myCrew.length?'Manage':'Invite mates'}</button></div>
@@ -252,7 +281,7 @@ function action(g,ds){
     <label class="field"><span>What didn’t</span><textarea id="didnt">${esc(draft.didnt)}</textarea></label>
     <div class="row"><button class="btn" id="close">Close vow</button></div><p class="small mute">Closing deletes this vow’s check-in videos. The record stays.</p></section>`}
   const t=ds.find(x=>x.d===today());if(!t)return'';const prev=ds[t.i-1],cb=prev&&prev.st==='blip';
-  if(t.st==='done')return`<section class="card"><h2>${mine()?'Done for today.':'✓ Checked in today.'}</h2>${t.c.note?`<p>${esc(t.c.note)}</p>`:''}${vbox(t.c.video_path)}</section>`;
+  if(t.st==='done')return`<section class="card"><h2>${mine()?'Done for today.':'✓ Checked in today.'}</h2>${t.c.note?`<p>${esc(t.c.note)}</p>`:''}${vbox(t.c.video_path)}${reactBlock(t.c,t.i,g)}</section>`;
   if(t.st==='blip')return`<section class="card"><div class="banner blipnote" style="margin:0"><b>${mine()?'Today is a blip.':'Blip today.'}</b> ${mine()?`Tomorrow’s check-in is your comeback.<br>Your plan: ${esc(g.slip||'get back up')}`:'No check-in before the deadline. Send him a message.'}</div></section>`;
   if(!mine())return`<section class="card">${cb?'<div class="banner blipnote"><b>Blipped yesterday.</b> Today is the comeback. A message helps.</div>':''}<h2>Not checked in yet.</h2><p class="due" id="due"></p></section>`;
   return`<section class="card">${cb?`<div class="banner"><b>Yesterday was a blip.</b> Today’s check-in is your comeback.<br>Your plan: ${esc(g.slip||'get back up')}</div>`:''}
@@ -272,7 +301,7 @@ function calendar(g,ds){
     cells+=`<button class="d in ${x.st}${x.comeback?' comeback':''}${sel===k?' sel':''}" data-d="${k}" aria-label="${nice(k)}, ${x.st}"><b>${d}</b>${mark?`<span>${mark}</span>`:''}</button>`}
   let det='';const x=map[sel];
   if(x){const lbl=`Day ${x.i+1} · ${nice(x.d)}`;
-    det=x.c?`<div class="card"><h3>${lbl}${x.comeback?' · comeback':''}</h3><p class="mute small">Checked in ${new Date(x.c.created_at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</p>${x.c.note?`<p>${esc(x.c.note)}</p>`:''}${vbox(x.c.video_path)}</div>`
+    det=x.c?`<div class="card"><h3>${lbl}${x.comeback?' · comeback':''}</h3><p class="mute small">Checked in ${new Date(x.c.created_at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</p>${x.c.note?`<p>${esc(x.c.note)}</p>`:''}${vbox(x.c.video_path)}${reactBlock(x.c,x.i,g)}</div>`
       :`<div class="card"><h3>${lbl}</h3><p class="mute">${x.st==='blip'?'Blip. No check-in.':x.st==='today'?'Not checked in yet.':'Still to come.'}</p></div>`}
   return`<section class="card"><div class="mhead"><button class="nav" id="prev" ${canPrev?'':'disabled'} aria-label="Previous month">‹</button><h2>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2><button class="nav" id="next" ${canNext?'':'disabled'} aria-label="Next month">›</button></div>
   <div class="wk"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="cal">${cells}</div>
@@ -341,12 +370,18 @@ async function useRec(){
 
 // ---------- events ----------
 document.addEventListener('input',e=>{if(e.target.id in draft)draft[e.target.id]=e.target.value});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nameIn')$('#nameOk').click()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nameIn')$('#nameOk').click();if(e.key==='Enter'&&e.target.id.startsWith('cm-'))e.target.parentElement.querySelector('[data-comment]').click()});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.id;
   if(b.classList.contains('goal'))return openGoal(b.dataset.g);
   if(b.classList.contains('person')){viewing=b.dataset.p;view='home';await refresh();return scrollTo(0,0)}
   if(b.classList.contains('d')&&b.dataset.d){sel=sel===b.dataset.d?null:b.dataset.d;return render()}
+  if(b.dataset.react){const ci=b.dataset.ci,k=b.dataset.react,had=(reacts[ci]||[]).find(r=>r.kind===k&&r.author===me.id);b.disabled=true;
+    const r=had?await sb.from('reactions').delete().eq('id',had.id):await sb.from('reactions').insert({checkin_id:ci,kind:k});
+    if(r.error)toast(r.error.message);return refresh()}
+  if(b.dataset.comment){const ci=b.dataset.comment,inp=document.getElementById('cm-'+ci),txt=(inp?.value||'').trim();if(!txt)return;b.disabled=true;
+    const r=await sb.from('reactions').insert({checkin_id:ci,kind:'comment',comment:txt});if(r.error){b.disabled=false;return toast(r.error.message)}return refresh()}
+  if(b.dataset.delc){await sb.from('reactions').delete().eq('id',b.dataset.delc);return refresh()}
   if(b.dataset.rm){await sb.from('crew').delete().eq('owner',me.id).eq('member_email',b.dataset.rm);await loadSocial();return render()}
   if(id==='pwIn'||id==='pwUp'){const em=$('#email').value.trim(),pw=$('#pw').value;const msg=$('#sent');
     if(!em||pw.length<6){msg.textContent='Enter your email and a password of 6+ characters.';return}
