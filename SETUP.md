@@ -36,3 +36,4 @@
 - Free Supabase projects pause after about a week with no activity; daily check-ins keep it awake.
 
 
+
