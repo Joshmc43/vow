@@ -33,6 +33,9 @@ header.top{background:var(--steel);color:var(--on);padding-top:env(safe-area-ins
 .stats div{background:rgba(255,255,255,.08);border-radius:10px;padding:10px}
 .stats b{display:block;font-size:24px;line-height:1.1}
 .stats span{font-size:13px;opacity:.75}
+.nmt{margin-top:10px;padding:10px 12px;border-radius:10px;border:2px solid var(--gold);font-size:15px}
+.nmt b{color:var(--gold);font-size:20px}
+.nmt span{opacity:.8;font-size:13px}
 .back{background:none;border:0;color:var(--on);font:700 15px Archivo,sans-serif;padding:8px 0;cursor:pointer;min-height:44px}
 .card{background:var(--card);border-radius:14px;padding:20px;margin-top:18px}
 .card h2{font-size:24px;margin-bottom:8px}
@@ -157,7 +160,10 @@ function stats(ds){
   const done=ds.filter(x=>x.st==='done').length,blips=ds.filter(x=>x.st==='blip').length,cb=ds.filter(x=>x.comeback).length;
   let streak=0,best=0,run=0;for(const x of ds){if(x.st==='done'){run++;best=Math.max(best,run)}else if(x.st==='blip')run=0}
   for(let i=ds.length-1;i>=0;i--){const x=ds[i];if(['future','today','none'].includes(x.st))continue;if(x.st==='done')streak++;else break}
-  return{done,blips,cb,streak,best};
+  const el=ds.filter(x=>x.st==='done'||x.st==='blip');let lastDouble=-1;
+  for(let i=1;i<el.length;i++)if(el[i].st==='blip'&&el[i-1].st==='blip')lastDouble=i;
+  const nmt=el.length-1-lastDouble;
+  return{done,blips,cb,streak,best,nmt};
 }
 const dayNo=g=>Math.min(g.days,Math.max(1,Math.round((parse(today())-parse(g.start))/864e5)+1));
 const sorted=()=>[...goalsList].sort((a,b)=>(!!a.closed-!!b.closed)||(a.created<b.created?-1:1));
@@ -177,7 +183,8 @@ function head(){
   if(view==='goal'){const g=goalsList.find(x=>x.id===gid);if(g){const st=stats(days(g));
     h.innerHTML=`<button class="back" id="home">← ${mine()?'My vows':esc(person.name||'Back')}</button>
     <div class="k">${g.closed?'Closed':over(g)?'Finished':`Day ${dayNo(g)} of ${g.days}`}</div><h1 style="margin-top:6px">${esc(g.title)}</h1>
-    <div class="stats"><div><b>${st.done}</b><span>ticks</span></div><div><b>${st.blips}</b><span>blips</span></div><div><b>${st.cb}</b><span>comebacks</span></div><div><b>${st.streak}</b><span>streak</span></div></div>`;return}}
+    <div class="stats"><div><b>${st.done}</b><span>ticks</span></div><div><b>${st.blips}</b><span>blips</span></div><div><b>${st.cb}</b><span>comebacks</span></div><div><b>${st.streak}</b><span>streak</span></div></div>
+    <div class="nmt"><b>${st.nmt}</b> ${st.nmt===1?'day':'days'} never missed twice${st.nmt===0&&st.blips>1?'<span> · Missed twice. Today starts the count again.</span>':''}</div>`;return}}
   if(view==='new'||view==='crew'){h.innerHTML=`<button class="back" id="home">← My vows</button><h1 style="margin-top:6px">${view==='new'?'New vow':'Your crew'}</h1>`;return}
   const all=goalsList,tot=all.map(g=>stats(days(g))).reduce((a,s)=>({done:a.done+s.done,blips:a.blips+s.blips,cb:a.cb+s.cb}),{done:0,blips:0,cb:0});
   const name=mine()?myName:person.name;
