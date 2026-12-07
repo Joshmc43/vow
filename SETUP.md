@@ -35,3 +35,4 @@
 - Supabase's built-in email only sends a few sign-in emails per hour. If a mate doesn't get one, wait a bit and try again. (Fix later by adding your own email service under Authentication → Emails → SMTP.)
 - Free Supabase projects pause after about a week with no activity; daily check-ins keep it awake.
 
+
