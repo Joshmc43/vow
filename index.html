@@ -84,6 +84,8 @@ video{width:100%;max-height:60vh;border-radius:10px;background:#000;margin-top:1
 .cm{margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:15px;overflow-wrap:anywhere}
 .cmrow{display:flex;gap:8px;margin-top:12px}
 .cmrow input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:40px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Archivo,sans-serif;cursor:pointer}
 .crewrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .crewrow:first-child{border-top:0}
 .x{background:none;border:0;color:var(--red);font:700 15px Archivo,sans-serif;min-height:44px;cursor:pointer}
@@ -265,9 +267,10 @@ function newView(){
   <label class="field"><span>The goal</span><input type="text" id="goal" maxlength="120" placeholder="Eat clean, train 4x a week"></label>
   <label class="field"><span>Why it matters</span><textarea id="why" maxlength="600"></textarea></label>
   <label class="field"><span>When I slip, I will…</span><textarea id="slip" maxlength="600" placeholder="Check in the next morning, no excuses, and call a mate"></textarea></label>
-  <div class="row"><label class="field"><span>Length (days)</span><select id="len"><option>7</option><option>30</option><option>60</option><option selected>90</option></select></label>
+  <div class="row"><label class="field"><span>Length (1–365 days)</span><input type="number" id="len" min="1" max="365" step="1" value="90" inputmode="numeric" style="width:100%;font:16px Archivo,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label>
   <label class="field"><span>Daily deadline</span><input type="time" id="dl" value="21:00"></label></div>
-  <p class="small mute">Starts today. The deadline and dates can’t be changed later.</p>
+  <div class="chips"><button class="chip" data-len="7">7</button><button class="chip" data-len="30">30</button><button class="chip" data-len="60">60</button><button class="chip" data-len="90">90</button><button class="chip" data-len="365">365</button></div>
+  <p class="small mute">Starts today. You can extend it later. The deadline can’t be changed.</p>
   <div class="row"><button class="btn" id="start">Start today</button></div></section>`;
 }
 function action(g,ds){
@@ -309,7 +312,8 @@ function goalView(){
   const g=goalsList.find(x=>x.id===gid);if(!g){view='home';return homeView()}
   const ds=days(g);
   return action(g,ds)+calendar(g,ds)+((g.why||g.slip||mine())?`<section class="card"><h2>The vow</h2>${g.why?`<p>${esc(g.why)}</p>`:''}${g.slip?`<p class="mute">When I slip: ${esc(g.slip)}</p>`:''}
-  ${mine()&&!over(g)?`<div class="row"><button class="btn alt" id="end">End early</button></div><div id="endAsk"></div>`:''}</section>`:'');
+  <p class="mute small">Length: ${g.days} ${g.days===1?'day':'days'} · ${nice(g.start)} – ${nice(endD(g))}</p>
+  ${mine()&&!over(g)?`<div class="row"><button class="btn alt" id="lenEdit">Change length</button><button class="btn alt" id="end">End early</button></div><div id="lenAsk"></div><div id="endAsk"></div>`:''}</section>`:'');
 }
 function render(){
   head();const m=$('#main');
@@ -388,6 +392,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.comment){const ci=b.dataset.comment,inp=document.getElementById('cm-'+ci),txt=(inp?.value||'').trim();if(!txt)return;b.disabled=true;
     const r=await sb.from('reactions').insert({checkin_id:ci,kind:'comment',comment:txt});if(r.error){b.disabled=false;return toast(r.error.message)}return refresh()}
   if(b.dataset.delc){await sb.from('reactions').delete().eq('id',b.dataset.delc);return refresh()}
+  if(b.dataset.len){$('#len').value=b.dataset.len;return}
   if(b.dataset.rm){await sb.from('crew').delete().eq('owner',me.id).eq('member_email',b.dataset.rm);await loadSocial();return render()}
   if(id==='pwIn'||id==='pwUp'){const em=$('#email').value.trim(),pw=$('#pw').value;const msg=$('#sent');
     if(!em||pw.length<6){msg.textContent='Enter your email and a password of 6+ characters.';return}
@@ -414,8 +419,9 @@ document.addEventListener('click',async e=>{
     try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it to the boys.')}catch{toast(txt)}}
   if(id==='start'){
     const title=$('#goal').value.trim();if(!title)return toast('Write the goal first.');
+    const len=+$('#len').value;if(!Number.isInteger(len)||len<1||len>365)return toast('Length must be a whole number from 1 to 365.');
     b.disabled=true;
-    const r=await sb.from('goals').insert({title,why:$('#why').value.trim(),slip:$('#slip').value.trim(),days:+$('#len').value,deadline:$('#dl').value||'21:00',tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Perth',start_day:today()}).select('id').single();
+    const r=await sb.from('goals').insert({title,why:$('#why').value.trim(),slip:$('#slip').value.trim(),days:len,deadline:$('#dl').value||'21:00',tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Perth',start_day:today()}).select('id').single();
     b.disabled=false;if(r.error)return toast(r.error.message);await refresh();openGoal(r.data.id)}
   if(id==='recOpen')openRec();
   if(id==='rCancel')closeRec();
@@ -426,6 +432,15 @@ document.addEventListener('click',async e=>{
   if(id==='rUse')useRec();
   if(id==='end')$('#endAsk').innerHTML=`<div class="banner blipnote" style="margin-top:14px">End now and debrief? Remaining days won’t count.<div class="row"><button class="btn" id="endYes">End and debrief</button><button class="btn alt" id="endNo">Keep going</button></div></div>`;
   if(id==='endNo')$('#endAsk').innerHTML='';
+  if(id==='lenEdit'){const g=goalsList.find(x=>x.id===gid),min=dayNo(g);
+    $('#lenAsk').innerHTML=`<div class="banner" style="margin-top:14px">New length in days (${min}–365). You’re on day ${min}, so it can’t be shorter than that.
+    <div class="row"><input type="number" id="lenNew" min="${min}" max="365" value="${g.days}" inputmode="numeric" style="font:16px Archivo,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><button class="btn" id="lenSave">Save</button></div></div>`}
+  if(id==='lenSave'){const g=goalsList.find(x=>x.id===gid),n=+$('#lenNew').value,min=dayNo(g);
+    if(!Number.isInteger(n)||n<min||n>365)return toast(`Pick a whole number from ${min} to 365.`);
+    if(n===g.days){$('#lenAsk').innerHTML='';return}
+    b.disabled=true;const r=await sb.from('goals').update({days:n}).eq('id',g.id);b.disabled=false;
+    if(r.error)return toast(r.error.message.includes('shorten')?r.error.message:'Couldn’t save: '+r.error.message);
+    toast(`Now ${n} days. Ends ${nice(addD(g.start,n-1))}.`);refresh()}
   if(id==='endYes'){const g=goalsList.find(x=>x.id===gid),ds=days(g),ti=dayNo(g)-1,n=Math.max(1,ds[ti]&&ds[ti].st==='done'?ti+1:ti);
     const r=await sb.from('goals').update({days:n,ending:true}).eq('id',g.id);if(r.error)return toast(r.error.message);refresh()}
   if(id==='close'){const g=goalsList.find(x=>x.id===gid);busy(true,'Closing…');
