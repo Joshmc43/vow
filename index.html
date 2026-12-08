@@ -103,7 +103,7 @@ video{width:100%;max-height:60vh;border-radius:10px;background:#000;margin-top:1
 <main class="wrap" id="main"></main>
 <footer class="wrap small mute" style="padding:32px max(4vw,16px)">Only you and the crew you invite can see your vows. Check-in videos are deleted when you close a vow.</footer>
 
-<div id="rec"><div id="rtime"></div><video id="rv" playsinline muted autoplay class="live"></video><div class="bar2" id="rbar"></div></div>
+<div id="rec"><div id="rtime"></div><video id="rv" playsinline muted autoplay></video><div class="bar2" id="rbar"></div></div>
 <div id="toast" role="status"></div>
 <div id="busy">Uploading…</div>
 
@@ -338,14 +338,22 @@ let stream=null,recorder=null,chunks=[],blob=null,mime='',timer=null;
 const pickMime=()=>['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
 function recBar(state){
   const b=$('#rbar');
-  b.innerHTML=state==='live'?'<button class="btn alt" id="rCancel" style="color:#fff;border-color:#555">Cancel</button><button class="btn" id="rStart">● Record</button>'
+  b.innerHTML=state==='live'?'<button class="btn alt" id="rCancel" style="color:#fff;border-color:#555">Cancel</button><button class="btn alt" id="rFlip" style="color:#fff;border-color:#555" aria-label="Switch camera">⟲ Flip</button><button class="btn" id="rStart">● Record</button>'
     :state==='rec'?'<button class="btn" id="rStop">■ Stop</button>'
     :'<button class="btn alt" id="rRetake" style="color:#fff;border-color:#555">Retake</button><button class="btn" id="rUse">Use this</button>';
 }
+let facing='environment';
+const liveCls=()=>facing==='user'?'live':'';
+async function startCam(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:720}},audio:true})}catch{stream=null;return false}
+  const v=$('#rv');v.removeAttribute('src');v.srcObject=stream;v.muted=true;v.controls=false;v.className=liveCls();v.play().catch(()=>{});
+  return true;
+}
 async function openRec(){
   mime=pickMime();if(!mime||!navigator.mediaDevices)return toast('This browser can’t record video. Try Chrome or Safari.');
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:720}},audio:true})}catch{return toast('Camera blocked. Allow camera and mic for this site.')}
-  const v=$('#rv');v.srcObject=stream;v.muted=true;v.controls=false;v.className='live';v.play().catch(()=>{});
+  facing='environment';
+  if(!await startCam())return toast('Camera blocked. Allow camera and mic for this site.');
   $('#rec').style.display='flex';recBar('live');
 }
 function closeRec(){clearInterval(timer);if(recorder&&recorder.state!=='inactive')recorder.stop();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;blob=null;const v=$('#rv');v.pause();v.srcObject=null;v.removeAttribute('src');$('#rec').style.display='none';$('#rtime').style.display='none'}
@@ -415,9 +423,10 @@ document.addEventListener('click',async e=>{
     b.disabled=false;if(r.error)return toast(r.error.message);await refresh();openGoal(r.data.id)}
   if(id==='recOpen')openRec();
   if(id==='rCancel')closeRec();
+  if(id==='rFlip'){facing=facing==='environment'?'user':'environment';b.disabled=true;if(!await startCam()){facing=facing==='environment'?'user':'environment';await startCam();toast('Couldn’t switch camera.')}b.disabled=false}
   if(id==='rStart')startRec();
   if(id==='rStop'){clearInterval(timer);recorder.stop()}
-  if(id==='rRetake'){const v=$('#rv');v.pause();v.removeAttribute('src');v.srcObject=stream;v.muted=true;v.controls=false;v.className='live';v.play().catch(()=>{});blob=null;recBar('live')}
+  if(id==='rRetake'){const v=$('#rv');v.pause();v.removeAttribute('src');v.srcObject=stream;v.muted=true;v.controls=false;v.className=liveCls();v.play().catch(()=>{});blob=null;recBar('live')}
   if(id==='rUse')useRec();
   if(id==='end')$('#endAsk').innerHTML=`<div class="banner blipnote" style="margin-top:14px">End now and debrief? Remaining days won’t count.<div class="row"><button class="btn" id="endYes">End and debrief</button><button class="btn alt" id="endNo">Keep going</button></div></div>`;
   if(id==='endNo')$('#endAsk').innerHTML='';
