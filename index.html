@@ -126,7 +126,9 @@ const busy=(on,msg='Uploading…')=>{$('#busy').textContent=msg;$('#busy').style
 
 const C=window.VOW_CONFIG||{};
 if(!C.url||C.url.includes('YOUR-')){$('#main').innerHTML='<div class="card"><h2>Not set up yet.</h2><p>Put your Supabase URL and key in config.js.</p></div>';throw new Error('config')}
-const sb=window.supabase.createClient(C.url,C.key);
+if(!window.supabase){$('#main').innerHTML='<div class="card"><h2>Couldn’t load Vow.</h2><p class="mute">Part of the app didn’t download. Check your connection and try again.</p><div class="row"><button class="btn" onclick="location.reload()">Retry</button></div></div>';throw new Error('supabase-js missing')}
+// No cross-tab lock: on phones with several tabs/app windows open, the default lock can hang forever.
+const sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:async(_n,_t,fn)=>await fn()}});
 
 let reacts={};
 let me=null,myName='',viewing=null,person={name:''},goalsList=[],following=[],myCrew=[];
@@ -469,7 +471,23 @@ async function boot(session){
   myName=p.data?.name||'';
   await refresh();
 }
-sb.auth.getSession().then(({data})=>boot(data.session));
+// If start-up takes too long, show Retry instead of an endless "Loading…"
+let booted=false;
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+function stuck(){
+  if(booted)return;
+  $('#head').querySelector('p')&&($('#head').querySelector('p').textContent='Having trouble connecting.');
+  $('#main').innerHTML=`<div class="card"><h2>Vow is taking too long to load.</h2><p class="mute">Check your connection. If it keeps happening, sign out and back in.</p>
+  <div class="row"><button class="btn" id="retry">Retry</button><button class="btn alt" id="resetSess">Sign out &amp; retry</button></div></div>`;
+}
+document.addEventListener('click',e=>{const id=e.target.closest('button')?.id;
+  if(id==='retry')location.reload();
+  if(id==='resetSess'){try{for(const k of Object.keys(localStorage))if(k.startsWith('sb-'))localStorage.removeItem(k)}catch{}location.reload()}});
+const watchdog=setTimeout(stuck,12000);
+withTimeout(sb.auth.getSession(),10000)
+  .then(({data})=>boot(data.session))
+  .then(()=>{booted=true;clearTimeout(watchdog)})
+  .catch(()=>{clearTimeout(watchdog);stuck()});
 sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&(!me||me.id!==session?.user?.id))boot(session);if(ev==='SIGNED_OUT'){me=null;render()}});
 }
 </script>
