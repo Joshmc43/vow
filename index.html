@@ -250,9 +250,7 @@ function homeView(){
     h+=`<div class="sechead"><h2>Your crew</h2><button class="btn alt" id="crew" style="min-height:44px;padding:0 16px">${myCrew.length?'Manage':'Invite mates'}</button></div>
     <p class="mute" style="margin:6px 0 0">${myCrew.length?`${myCrew.length} ${myCrew.length===1?'mate can':'mates can'} see your vows.`:'Nobody can see your vows yet.'}</p>`;
     if(following.length)h+=`<div class="sechead"><h2>Mates you back</h2></div>${following.map(p=>`<button class="person" data-p="${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="mute small" style="margin:4px 0 0">See their vows →</p></button>`).join('')}`;
-    h+=`<section class="card"><h2>Password</h2><p class="mute small">Set one so you can sign in without email links.</p>
-    <label class="field"><span>New password (6+ characters)</span><input type="password" id="newPw" autocomplete="new-password" style="width:100%;font:16px Archivo,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label>
-    <div class="row"><button class="btn alt" id="setPw">Save password</button><button class="btn alt" id="out">Sign out</button></div></section>`;
+    h+=`<div class="row"><button class="btn alt" id="out">Sign out</button></div>`;
   }
   return h;
 }
@@ -399,8 +397,6 @@ document.addEventListener('click',async e=>{
     if(r.error){msg.textContent=r.error.message==='Invalid login credentials'?'Wrong email or password. No password yet? Use the email link below.':r.error.message;return}
     if(id==='pwUp'&&!r.data.session){msg.textContent='Account made. Check your email once to confirm it, then sign in here.';return}
     return}
-  if(id==='setPw'){const pw=$('#newPw').value;if(pw.length<6)return toast('Use 6 or more characters.');
-    const r=await sb.auth.updateUser({password:pw});if(r.error)return toast(r.error.message);$('#newPw').value='';toast('Password saved. Sign in with it next time.')}
   if(id==='send'){const em=$('#email').value.trim();if(!em)return;b.disabled=true;
     const r=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});
     b.disabled=false;$('#sent').textContent=r.error?r.error.message:'Check your email and tap the link on this phone.'}
