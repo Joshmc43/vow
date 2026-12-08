@@ -207,6 +207,44 @@ function reactBlock(c,i,g){
   <div class="cmrow"><input type="text" id="cm-${esc(c.id)}" maxlength="280" placeholder="${mine()?'Reply to your crew…':'Say something to him…'}"><button class="btn" data-comment="${esc(c.id)}" style="min-height:44px;padding:0 16px">Send</button></div>`;
 }
 
+// ---------- notifications ----------
+const VAPID=(window.VOW_CONFIG||{}).vapidPublic||'';
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let pushState='unknown',swReg=null;
+function keyBytes(k){const p='='.repeat((4-k.length%4)%4),b=atob((k+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+const saveSub=sub=>{const j=sub.toJSON();return sb.rpc('save_push_sub',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})};
+async function initPush(){
+  if('serviceWorker' in navigator&&!swReg){try{swReg=await navigator.serviceWorker.register('sw.js')}catch{}}
+  if(!('PushManager' in window)||!('Notification' in window)||!swReg||!VAPID){pushState=isIOS&&!standalone()?'ios-install':'unsupported';return}
+  if(Notification.permission==='denied'){pushState='blocked';return}
+  try{const sub=await swReg.pushManager.getSubscription();pushState=sub&&Notification.permission==='granted'?'on':'off';if(pushState==='on')saveSub(sub)}catch{pushState='off'}
+}
+async function pushOn(){
+  let perm;try{perm=await Notification.requestPermission()}catch{perm='default'}
+  if(perm!=='granted'){pushState=perm==='denied'?'blocked':'off';return render()}
+  try{
+    await navigator.serviceWorker.ready;
+    let sub=await swReg.pushManager.getSubscription();
+    if(!sub)sub=await swReg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(VAPID)});
+    const r=await saveSub(sub);if(r.error)return toast('Couldn’t turn on: '+r.error.message);
+    pushState='on';render();
+    swReg.showNotification('Notifications are on',{body:'You’ll get a nudge an hour before your deadline, and when mates react.',icon:'icon.svg'});
+  }catch(e){toast('Couldn’t turn on notifications on this device.')}
+}
+async function pushOff(){try{const sub=await swReg.pushManager.getSubscription();if(sub){await sb.rpc('delete_push_sub',{p_endpoint:sub.endpoint});await sub.unsubscribe()}}catch{}pushState='off';render()}
+function notifCard(){
+  const t={
+    on:['Notifications on ✓','A reminder an hour before your deadline if you haven’t checked in, and an alert when mates react.','<button class="btn alt" id="pushOff">Turn off</button>'],
+    off:['Get reminders','A nudge an hour before your deadline if you haven’t checked in, and an alert when mates react.','<button class="btn" id="pushOn">Turn on notifications</button>'],
+    blocked:['Notifications blocked','They’re blocked for this site. Allow them in your browser or phone settings for this site, then reopen Vow.',''],
+    'ios-install':['Notifications on iPhone','Tap the Share button, then “Add to Home Screen”. Open Vow from your home screen and this button will appear.',''],
+    unsupported:['Notifications','This browser can’t do notifications. On Android use Chrome; on iPhone, add Vow to your Home Screen first.',''],
+  }[pushState];
+  if(!t)return'';
+  return`<section class="card"><h2>${t[0]}</h2><p class="mute">${t[1]}</p>${t[2]?`<div class="row">${t[2]}</div>`:''}</section>`;
+}
+
 // ---------- views ----------
 function head(){
   const h=$('#head');
@@ -252,7 +290,7 @@ function homeView(){
     h+=`<div class="sechead"><h2>Your crew</h2><button class="btn alt" id="crew" style="min-height:44px;padding:0 16px">${myCrew.length?'Manage':'Invite mates'}</button></div>
     <p class="mute" style="margin:6px 0 0">${myCrew.length?`${myCrew.length} ${myCrew.length===1?'mate can':'mates can'} see your vows.`:'Nobody can see your vows yet.'}</p>`;
     if(following.length)h+=`<div class="sechead"><h2>Mates you back</h2></div>${following.map(p=>`<button class="person" data-p="${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="mute small" style="margin:4px 0 0">See their vows →</p></button>`).join('')}`;
-    h+=`<div class="row"><button class="btn alt" id="out">Sign out</button></div>`;
+    h+=notifCard()+`<div class="row"><button class="btn alt" id="out">Sign out</button></div>`;
   }
   return h;
 }
@@ -393,6 +431,8 @@ document.addEventListener('click',async e=>{
     const r=await sb.from('reactions').insert({checkin_id:ci,kind:'comment',comment:txt});if(r.error){b.disabled=false;return toast(r.error.message)}return refresh()}
   if(b.dataset.delc){await sb.from('reactions').delete().eq('id',b.dataset.delc);return refresh()}
   if(b.dataset.len){$('#len').value=b.dataset.len;return}
+  if(b.id==='pushOn'){b.disabled=true;return pushOn()}
+  if(b.id==='pushOff'){b.disabled=true;return pushOff()}
   if(b.dataset.rm){await sb.from('crew').delete().eq('owner',me.id).eq('member_email',b.dataset.rm);await loadSocial();return render()}
   if(id==='pwIn'||id==='pwUp'){const em=$('#email').value.trim(),pw=$('#pw').value;const msg=$('#sent');
     if(!em||pw.length<6){msg.textContent='Enter your email and a password of 6+ characters.';return}
@@ -468,6 +508,7 @@ async function boot(session){
   if(!p.data)await sb.from('profiles').upsert({id:me.id,email:(me.email||'').toLowerCase()});
   myName=p.data?.name||'';
   await refresh();
+  initPush().then(()=>{if(mine()&&view==='home')render()});
 }
 sb.auth.getSession().then(({data})=>boot(data.session));
 sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&(!me||me.id!==session?.user?.id))boot(session);if(ev==='SIGNED_OUT'){me=null;render()}});
