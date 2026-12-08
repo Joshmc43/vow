@@ -313,7 +313,7 @@ function goalView(){
   const ds=days(g);
   return action(g,ds)+calendar(g,ds)+((g.why||g.slip||mine())?`<section class="card"><h2>The vow</h2>${g.why?`<p>${esc(g.why)}</p>`:''}${g.slip?`<p class="mute">When I slip: ${esc(g.slip)}</p>`:''}
   <p class="mute small">Length: ${g.days} ${g.days===1?'day':'days'} · ${nice(g.start)} – ${nice(endD(g))}</p>
-  ${mine()&&!over(g)?`<div class="row"><button class="btn alt" id="lenEdit">Change length</button><button class="btn alt" id="end">End early</button></div><div id="lenAsk"></div><div id="endAsk"></div>`:''}</section>`:'');
+  ${mine()&&!over(g)?`<div class="row"><button class="btn alt" id="vowEdit">Edit</button><button class="btn alt" id="lenEdit">Change length</button><button class="btn alt" id="end">End early</button></div><div id="vowAsk"></div><div id="lenAsk"></div><div id="endAsk"></div>`:''}</section>`:'');
 }
 function render(){
   head();const m=$('#main');
@@ -432,6 +432,14 @@ document.addEventListener('click',async e=>{
   if(id==='rUse')useRec();
   if(id==='end')$('#endAsk').innerHTML=`<div class="banner blipnote" style="margin-top:14px">End now and debrief? Remaining days won’t count.<div class="row"><button class="btn" id="endYes">End and debrief</button><button class="btn alt" id="endNo">Keep going</button></div></div>`;
   if(id==='endNo')$('#endAsk').innerHTML='';
+  if(id==='vowEdit'){const g=goalsList.find(x=>x.id===gid);
+    $('#vowAsk').innerHTML=`<div class="banner" style="margin-top:14px"><label class="field" style="margin-top:0"><span>Why it matters</span><textarea id="whyNew" maxlength="600">${esc(g.why)}</textarea></label>
+    <label class="field"><span>When I slip, I will…</span><textarea id="slipNew" maxlength="600">${esc(g.slip)}</textarea></label>
+    <div class="row"><button class="btn" id="vowSave">Save</button><button class="btn alt" id="vowCancel">Cancel</button></div></div>`}
+  if(id==='vowCancel')$('#vowAsk').innerHTML='';
+  if(id==='vowSave'){const g=goalsList.find(x=>x.id===gid);b.disabled=true;
+    const r=await sb.from('goals').update({why:$('#whyNew').value.trim(),slip:$('#slipNew').value.trim()}).eq('id',g.id);b.disabled=false;
+    if(r.error)return toast('Couldn’t save: '+r.error.message);toast('Vow updated.');refresh()}
   if(id==='lenEdit'){const g=goalsList.find(x=>x.id===gid),min=dayNo(g);
     $('#lenAsk').innerHTML=`<div class="banner" style="margin-top:14px">New length in days (${min}–365). You’re on day ${min}, so it can’t be shorter than that.
     <div class="row"><input type="number" id="lenNew" min="${min}" max="365" value="${g.days}" inputmode="numeric" style="font:16px Archivo,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><button class="btn" id="lenSave">Save</button></div></div>`}
