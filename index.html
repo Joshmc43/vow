@@ -90,8 +90,13 @@ video{width:100%;max-height:60vh;border-radius:10px;background:#000;margin-top:1
 .crewrow:first-child{border-top:0}
 .x{background:none;border:0;color:var(--red);font:700 15px Archivo,sans-serif;min-height:44px;cursor:pointer}
 #rec{position:fixed;inset:0;background:#000;color:#fff;z-index:20;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#rec video{flex:1;width:100%;max-height:none;object-fit:cover;border-radius:0;margin:0;background:#000}
-#rec .live{transform:scaleX(-1)}
+#rec .rstage{flex:1;position:relative;min-height:0;background:#000}
+#rec .rstage>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;margin:0;max-height:none;background:#000}
+#rec [hidden]{display:none!important}
+#rsrc{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+#rec .rmode{display:flex;justify-content:center;gap:6px;padding:12px 16px 0}
+#rec .rmode button{min-height:40px;padding:0 18px;border-radius:99px;border:2px solid #555;background:transparent;color:#fff;font:700 15px Archivo,sans-serif;cursor:pointer}
+#rec .rmode button.on{background:#fff;color:#000;border-color:#fff}
 #rec .bar2{display:flex;gap:10px;padding:16px;align-items:center;justify-content:center;flex-wrap:wrap}
 #rec .bar2 .btn{flex:1 1 140px}
 #rtime{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:800;padding:4px 14px;border-radius:99px;display:none}
@@ -105,7 +110,7 @@ video{width:100%;max-height:60vh;border-radius:10px;background:#000;margin-top:1
 <main class="wrap" id="main"></main>
 <footer class="wrap small mute" style="padding:32px max(4vw,16px)">Only you and the crew you invite can see your vows. Check-in videos are deleted when you close a vow.</footer>
 
-<div id="rec"><div id="rtime"></div><video id="rv" playsinline muted autoplay></video><div class="bar2" id="rbar"></div></div>
+<div id="rec"><div class="rstage"><canvas id="rc" width="720" height="1280"></canvas><video id="rv" playsinline hidden></video><img id="ri" alt="Your photo" hidden></div><div id="rtime"></div><div class="rmode" id="rmode"><button id="mVideo" class="on">Video</button><button id="mPhoto">Photo</button></div><div class="bar2" id="rbar"></div><video id="rsrc" playsinline muted autoplay></video></div>
 <div id="toast" role="status"></div>
 <div id="busy">Uploading…</div>
 
@@ -182,12 +187,12 @@ function stats(ds){
 }
 const dayNo=g=>Math.min(g.days,Math.max(1,Math.round((parse(today())-parse(g.start))/864e5)+1));
 const sorted=()=>[...goalsList].sort((a,b)=>(!!a.closed-!!b.closed)||(a.created<b.created?-1:1));
-const vbox=path=>path?`<div class="vbox" data-path="${esc(path)}"><p class="small mute">Loading video…</p></div>`:'';
+const vbox=path=>path?`<div class="vbox" data-path="${esc(path)}"><p class="small mute">Loading…</p></div>`:'';
 async function hydrate(){
   for(const el of document.querySelectorAll('.vbox[data-path]')){
     const p=el.dataset.path;
-    if(!urls[p]){const r=await sb.storage.from('checkins').createSignedUrl(p,3600);if(r.error){el.innerHTML='<p class="small mute">Video unavailable.</p>';continue}urls[p]=r.data.signedUrl}
-    el.innerHTML=`<video src="${esc(urls[p])}" controls playsinline preload="metadata"></video>`;
+    if(!urls[p]){const r=await sb.storage.from('checkins').createSignedUrl(p,3600);if(r.error){el.innerHTML='<p class="small mute">Unavailable.</p>';continue}urls[p]=r.data.signedUrl}
+    el.innerHTML=/\.(jpe?g|png|webp)$/i.test(p)?`<img src="${esc(urls[p])}" alt="Check-in photo" style="width:100%;border-radius:10px;margin-top:12px;display:block">`:`<video src="${esc(urls[p])}" controls playsinline preload="metadata"></video>`;
   }
 }
 
@@ -290,7 +295,7 @@ function action(g,ds){
   return`<section class="card">${cb?`<div class="banner"><b>Yesterday was a blip.</b> Today’s check-in is your comeback.<br>Your plan: ${esc(g.slip||'get back up')}</div>`:''}
   <h2>Check in.</h2><p class="due" id="due"></p>
   <label class="field"><span>How are you going? (optional)</span><textarea id="note" maxlength="600">${esc(draft.note)}</textarea></label>
-  <div class="row"><button class="btn" id="recOpen">Record today’s check-in</button></div><p class="small mute">Filmed live, up to 30 seconds.</p></section>`;
+  <div class="row"><button class="btn" id="recOpen">Check in now</button></div><p class="small mute">A live photo or a video up to 30 seconds, taken in the app.</p></section>`;
 }
 function calendar(g,ds){
   const map=Object.fromEntries(ds.map(x=>[x.d,x]));
@@ -338,40 +343,60 @@ setInterval(()=>{if(me)tick(false)},30e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&$('#rec').style.display!=='flex')refresh()});
 
 // ---------- recorder ----------
-let stream=null,recorder=null,chunks=[],blob=null,mime='',timer=null;
+// The camera feeds a canvas; we record the canvas. That lets you flip cameras mid-clip.
+let camStream=null,audioTrack=null,recorder=null,chunks=[],blob=null,mime='',timer=null,raf=0,mode='video',facing='environment',recState='live';
 const pickMime=()=>['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+const canFlipMidClip=()=>!!HTMLCanvasElement.prototype.captureStream;
 function recBar(state){
-  const b=$('#rbar');
-  b.innerHTML=state==='live'?'<button class="btn alt" id="rCancel" style="color:#fff;border-color:#555">Cancel</button><button class="btn alt" id="rFlip" style="color:#fff;border-color:#555" aria-label="Switch camera">⟲ Flip</button><button class="btn" id="rStart">● Record</button>'
-    :state==='rec'?'<button class="btn" id="rStop">■ Stop</button>'
-    :'<button class="btn alt" id="rRetake" style="color:#fff;border-color:#555">Retake</button><button class="btn" id="rUse">Use this</button>';
+  recState=state;const b=$('#rbar'),grey='style="color:#fff;border-color:#555"';
+  const flip=`<button class="btn alt" id="rFlip" ${grey} aria-label="Switch camera">⟲ Flip</button>`;
+  b.innerHTML=state==='live'?`<button class="btn alt" id="rCancel" ${grey}>Cancel</button>${flip}<button class="btn" id="rStart">${mode==='video'?'● Record':'Take photo'}</button>`
+    :state==='rec'?`${canFlipMidClip()?flip:''}<button class="btn" id="rStop">■ Stop</button>`
+    :`<button class="btn alt" id="rRetake" ${grey}>Retake</button><button class="btn" id="rUse">Use this</button>`;
+  $('#rmode').style.visibility=state==='live'?'visible':'hidden';
+  $('#mVideo').classList.toggle('on',mode==='video');$('#mPhoto').classList.toggle('on',mode==='photo');
+  const review=state==='review';$('#rc').hidden=review;$('#rv').hidden=!(review&&mode==='video');$('#ri').hidden=!(review&&mode==='photo');
 }
-let facing='environment';
-const liveCls=()=>facing==='user'?'live':'';
+function draw(){
+  const v=$('#rsrc'),c=$('#rc'),x=c.getContext('2d');
+  if(v.videoWidth){const vw=v.videoWidth,vh=v.videoHeight,s=Math.max(c.width/vw,c.height/vh),w=vw*s,h=vh*s;
+    x.save();if(facing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,(c.width-w)/2,(c.height-h)/2,w,h);x.restore()}
+  raf=requestAnimationFrame(draw);
+}
 async function startCam(){
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:720}},audio:true})}catch{stream=null;return false}
-  const v=$('#rv');v.removeAttribute('src');v.srcObject=stream;v.muted=true;v.controls=false;v.className=liveCls();v.play().catch(()=>{});
+  let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:1280}},audio:!audioTrack})}catch{return false}
+  if(!audioTrack){audioTrack=s.getAudioTracks()[0]||null}
+  if(camStream)camStream.getVideoTracks().forEach(t=>t.stop());
+  camStream=new MediaStream(s.getVideoTracks());
+  const v=$('#rsrc');v.srcObject=camStream;v.play().catch(()=>{});
   return true;
 }
 async function openRec(){
-  mime=pickMime();if(!mime||!navigator.mediaDevices)return toast('This browser can’t record video. Try Chrome or Safari.');
-  facing='environment';
+  if(!navigator.mediaDevices)return toast('This browser can’t use the camera. Try Chrome or Safari.');
+  mime=pickMime();facing='environment';mode=mime?'video':'photo';
   if(!await startCam())return toast('Camera blocked. Allow camera and mic for this site.');
-  $('#rec').style.display='flex';recBar('live');
+  cancelAnimationFrame(raf);draw();$('#rec').style.display='flex';recBar('live');
 }
-function closeRec(){clearInterval(timer);if(recorder&&recorder.state!=='inactive')recorder.stop();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;blob=null;const v=$('#rv');v.pause();v.srcObject=null;v.removeAttribute('src');$('#rec').style.display='none';$('#rtime').style.display='none'}
+function closeRec(){
+  clearInterval(timer);cancelAnimationFrame(raf);
+  if(recorder&&recorder.state!=='inactive'){recorder.onstop=null;recorder.stop()}
+  if(camStream)camStream.getTracks().forEach(t=>t.stop());if(audioTrack)audioTrack.stop();camStream=null;audioTrack=null;blob=null;
+  const v=$('#rv');v.pause();v.removeAttribute('src');$('#rsrc').srcObject=null;$('#rec').style.display='none';$('#rtime').style.display='none';
+}
 function startRec(){
-  chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1_200_000});
+  if(mode==='photo'){$('#rc').toBlob(b=>{if(!b)return toast('Couldn’t take the photo.');blob=b;const i=$('#ri');i.src=URL.createObjectURL(b);recBar('review')},'image/jpeg',0.85);return}
+  const tracks=canFlipMidClip()?$('#rc').captureStream(30).getVideoTracks():camStream.getVideoTracks();
+  const rs=new MediaStream([...tracks,...(audioTrack?[audioTrack]:[])]);
+  chunks=[];recorder=new MediaRecorder(rs,{mimeType:mime,videoBitsPerSecond:1_500_000});
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>{blob=new Blob(chunks,{type:mime.split(';')[0]});const v=$('#rv');v.srcObject=null;v.src=URL.createObjectURL(blob);v.muted=false;v.controls=true;v.className='';v.play().catch(()=>{});recBar('review');$('#rtime').style.display='none'};
+  recorder.onstop=()=>{blob=new Blob(chunks,{type:mime.split(';')[0]});const v=$('#rv');v.src=URL.createObjectURL(blob);v.muted=false;v.controls=true;recBar('review');v.play().catch(()=>{});$('#rtime').style.display='none'};
   recorder.start(500);recBar('rec');let left=30;const rt=$('#rtime');rt.style.display='block';rt.textContent='0:30';
   timer=setInterval(()=>{left--;rt.textContent=`0:${String(left).padStart(2,'0')}`;if(left<=0){clearInterval(timer);recorder.stop()}},1000);
 }
 async function useRec(){
   const g=goalsList.find(x=>x.id===gid);if(!g||!blob)return;
   if(pastDeadline(g)){closeRec();return toast('Deadline passed. Today is a blip.')}
-  const day=today(),ext=mime.includes('mp4')?'mp4':'webm',path=`${me.id}/${g.id}/${day}-${Date.now()}.${ext}`;
+  const day=today(),ext=blob.type==='image/jpeg'?'jpg':blob.type.includes('mp4')?'mp4':'webm',path=`${me.id}/${g.id}/${day}-${Date.now()}.${ext}`;
   busy(true);
   const up=await sb.storage.from('checkins').upload(path,blob,{contentType:blob.type});
   if(up.error){busy(false);return toast('Upload failed: '+up.error.message)}
@@ -427,10 +452,11 @@ document.addEventListener('click',async e=>{
     b.disabled=false;if(r.error)return toast(r.error.message);await refresh();openGoal(r.data.id)}
   if(id==='recOpen')openRec();
   if(id==='rCancel')closeRec();
-  if(id==='rFlip'){facing=facing==='environment'?'user':'environment';b.disabled=true;if(!await startCam()){facing=facing==='environment'?'user':'environment';await startCam();toast('Couldn’t switch camera.')}b.disabled=false}
+  if(id==='rFlip'){const was=facing;facing=was==='environment'?'user':'environment';b.disabled=true;if(!await startCam()){facing=was;toast('Couldn’t switch camera.')}b.disabled=false}
+  if(id==='mVideo'||id==='mPhoto'){if(id==='mVideo'&&!mime)return toast('This browser can only take photos.');mode=id==='mVideo'?'video':'photo';recBar('live')}
   if(id==='rStart')startRec();
   if(id==='rStop'){clearInterval(timer);recorder.stop()}
-  if(id==='rRetake'){const v=$('#rv');v.pause();v.removeAttribute('src');v.srcObject=stream;v.muted=true;v.controls=false;v.className=liveCls();v.play().catch(()=>{});blob=null;recBar('live')}
+  if(id==='rRetake'){const v=$('#rv');v.pause();v.removeAttribute('src');blob=null;recBar('live')}
   if(id==='rUse')useRec();
   if(id==='end')$('#endAsk').innerHTML=`<div class="banner blipnote" style="margin-top:14px">End now and debrief? Remaining days won’t count.<div class="row"><button class="btn" id="endYes">End and debrief</button><button class="btn alt" id="endNo">Keep going</button></div></div>`;
   if(id==='endNo')$('#endAsk').innerHTML='';
