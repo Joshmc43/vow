@@ -420,7 +420,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&$('#r
 
 // ---------- recorder ----------
 // The camera feeds a canvas; we record the canvas. That lets you flip cameras mid-clip.
-let camStream=null,audioTrack=null,recorder=null,chunks=[],blob=null,mime='',timer=null,raf=0,mode='video',facing='environment',recState='live';
+let camIds={},camStream=null,audioTrack=null,recorder=null,chunks=[],blob=null,mime='',timer=null,raf=0,mode='video',facing='environment',recState='live';
 const pickMime=()=>['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
 const canFlipMidClip=()=>!!HTMLCanvasElement.prototype.captureStream;
 function recBar(state){
@@ -439,11 +439,19 @@ function draw(){
     x.save();if(facing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,(c.width-w)/2,(c.height-h)/2,w,h);x.restore()}
   raf=requestAnimationFrame(draw);
 }
+// Phones often can't open a second camera while one is running, so release the
+// current one first, then ask for the exact side; fall back to a looser request.
 async function startCam(){
-  let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:1280}},audio:!audioTrack})}catch{return false}
-  if(!audioTrack){audioTrack=s.getAudioTracks()[0]||null}
   if(camStream)camStream.getVideoTracks().forEach(t=>t.stop());
+  const tries=[{facingMode:{exact:facing}},{facingMode:{ideal:facing}}];
+  if(camIds[facing])tries.unshift({deviceId:{exact:camIds[facing]}});
+  let s=null;
+  for(const v of tries){try{s=await navigator.mediaDevices.getUserMedia({video:{...v,width:{ideal:1280},height:{ideal:1280}},audio:!audioTrack});break}catch{}}
+  if(!s)return false;
+  if(!audioTrack){audioTrack=s.getAudioTracks()[0]||null}
   camStream=new MediaStream(s.getVideoTracks());
+  const vt=camStream.getVideoTracks()[0],set=vt&&vt.getSettings?vt.getSettings():{};
+  if(set.deviceId)camIds[set.facingMode==='user'||set.facingMode==='environment'?set.facingMode:facing]=set.deviceId;
   const v=$('#rsrc');v.srcObject=camStream;v.play().catch(()=>{});
   return true;
 }
@@ -532,7 +540,7 @@ document.addEventListener('click',async e=>{
     b.disabled=false;if(r.error)return toast(r.error.message);await refresh();openGoal(r.data.id)}
   if(id==='recOpen')openRec();
   if(id==='rCancel')closeRec();
-  if(id==='rFlip'){const was=facing;facing=was==='environment'?'user':'environment';b.disabled=true;if(!await startCam()){facing=was;toast('Couldn’t switch camera.')}b.disabled=false}
+  if(id==='rFlip'){const was=facing;facing=was==='environment'?'user':'environment';b.disabled=true;if(!await startCam()){facing=was;await startCam();toast('Couldn’t switch camera on this phone.')}b.disabled=false}
   if(id==='mVideo'||id==='mPhoto'){if(id==='mVideo'&&!mime)return toast('This browser can only take photos.');mode=id==='mVideo'?'video':'photo';recBar('live')}
   if(id==='rStart')startRec();
   if(id==='rStop'){clearInterval(timer);recorder.stop()}
