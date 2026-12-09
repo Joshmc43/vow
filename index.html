@@ -29,6 +29,9 @@ header.top{padding-top:env(safe-area-inset-top)}
 .top .in{padding-top:24px}
 .topbar{display:flex;justify-content:space-between;align-items:baseline}
 .word{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.01em}
+.goo{display:inline-grid;background:none;border:0;padding:0;margin:0;color:var(--ink);cursor:pointer;text-align:left;min-height:32px;align-items:center}
+.goo>span{grid-area:1/1;white-space:nowrap;will-change:filter,opacity}
+.goo.melting{filter:url(#goo-threshold)}
 .top h1{font-size:clamp(32px,9vw,40px);margin-top:24px}
 .back{background:none;border:0;color:var(--mute);font:500 14px Inter,sans-serif;padding:8px 0;cursor:pointer;min-height:44px}
 .hero{margin-top:22px;padding:16px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px}
@@ -142,7 +145,8 @@ video{width:100%;max-height:60vh;background:#000;margin-top:12px;display:block}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap in" id="head"><div class="topbar"><span class="word">Vow</span></div><h1>Keep your word.</h1><p class="mute">Loading…</p></div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo-threshold"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg>
+<header class="top"><div class="wrap in" id="head"><div class="topbar"><span id="gooSlot"></span></div><h1>Keep your word.</h1><p class="mute">Loading…</p></div></header>
 <main class="wrap" id="main"></main>
 <footer class="wrap small mute" style="padding:40px 24px 32px">Only you and the crew you invite can see your vows. Check-in videos are deleted when you close a vow.</footer>
 
@@ -286,12 +290,44 @@ function notifCard(){
   return`<section class="card" style="margin-top:30px"><h2 style="font-size:17px">${t[0]}</h2><p class="mute small" style="margin:0">${t[1]}</p>${t[2]?`<div class="row">${t[2]}</div>`:''}</section>`;
 }
 
+// ---------- goo wordmark ----------
+// Spring engine ported from designbookmark's shared motion.js: stiffness k, damping c, mass 1,
+// semi-implicit Euler, 4 substeps per frame, frame step capped at 1/30 s.
+// Reduced motion: damping becomes critical (no bounce).
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const Spring=(x,k,c)=>({x,v:0,t:x,k,c:reduceMotion?2*Math.sqrt(k):c});
+function stepSpring(sp,dt){const a=-sp.k*(sp.x-sp.t)-sp.c*sp.v;sp.v+=a*dt;sp.x+=sp.v*dt}
+// Goo Morph: the melt rides the shared "trail" spring (190 stiffness, 19 damping); each word holds ~1.6 s.
+const GOO={words:['Vow','Honour','your','word'],spring:[190,19],holdSec:1.6,blurPx:6};
+const goo=(()=>{
+  const el=document.createElement('button');el.type='button';el.className='word goo';el.setAttribute('aria-label','Vow');
+  const a=document.createElement('span'),b=document.createElement('span');a.setAttribute('aria-hidden','true');b.setAttribute('aria-hidden','true');el.append(a,b);
+  let i=0,melting=false,hold=GOO.holdSec,last=0,raf=0;const sp=Spring(0,GOO.spring[0],GOO.spring[1]);
+  a.textContent=GOO.words[0];b.textContent=GOO.words[1];b.style.opacity=0;
+  function paint(){const p=Math.min(1,Math.max(0,sp.x));
+    a.style.opacity=1-p;a.style.filter=`blur(${(p*GOO.blurPx).toFixed(2)}px)`;
+    b.style.opacity=p;b.style.filter=`blur(${((1-p)*GOO.blurPx).toFixed(2)}px)`}
+  function melt(){if(melting)return;melting=true;el.classList.add('melting');sp.x=0;sp.v=0;sp.t=1}
+  function settle(){melting=false;el.classList.remove('melting');i=(i+1)%GOO.words.length;
+    a.textContent=GOO.words[i];b.textContent=GOO.words[(i+1)%GOO.words.length];sp.x=0;sp.v=0;sp.t=0;
+    a.style.opacity=1;a.style.filter='none';b.style.opacity=0;b.style.filter='none';hold=GOO.holdSec}
+  function frame(now){const dt=Math.min((now-(last||now))/1000,1/30);last=now;
+    if(melting){for(let k=0;k<4;k++)stepSpring(sp,dt/4);paint();if(Math.abs(sp.x-1)<0.002&&Math.abs(sp.v)<0.01)settle()}
+    else{hold-=dt;if(hold<=0)melt()}
+    raf=requestAnimationFrame(frame)}
+  el.addEventListener('click',()=>{if(!melting)melt()});
+  document.addEventListener('visibilitychange',()=>{last=0});
+  raf=requestAnimationFrame(frame);
+  return el;
+})();
+function placeGoo(){const slot=document.getElementById('gooSlot');if(slot)slot.replaceWith(goo)}
+
 // ---------- views ----------
 const dateLine=()=>new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
 function hero(n,blips){return`<div class="hero"><b>${n}</b><span>${n===1?'day':'days'}<br>never missed twice${n===0&&blips>1?'<small>Missed twice. Today starts the count again.</small>':''}</span></div>`}
 function head(){
   const h=$('#head');
-  if(!me){h.innerHTML='<div class="topbar"><span class="word">Vow</span></div><h1>Keep your word.</h1><p class="mute" style="margin:8px 0 0">One vow. One live check-in a day. Your mates watching.</p>';return}
+  if(!me){h.innerHTML='<div class="topbar"><span id="gooSlot"></span></div><h1>Keep your word.</h1><p class="mute" style="margin:8px 0 0">One vow. One live check-in a day. Your mates watching.</p>';return}
   if(view==='goal'){const g=goalsList.find(x=>x.id===gid);if(g){const st=stats(days(g));
     h.innerHTML=`<button class="back" id="home">← ${mine()?'All vows':esc(person.name||'Back')}</button>
     <p class="small mute" style="margin:14px 0 0">${g.closed?'Closed':over(g)?'Finished':`Day ${dayNo(g)} of ${g.days}`} · ${nice(g.start)} – ${nice(endD(g))}</p>
@@ -302,7 +338,7 @@ function head(){
   const tot=sts.reduce((a,s)=>({done:a.done+s.done,blips:a.blips+s.blips,cb:a.cb+s.cb}),{done:0,blips:0,cb:0});
   const nmt=act.length?Math.max(...act.map(g=>stats(days(g)).nmt)):0;
   const name=mine()?myName:person.name;
-  h.innerHTML=`<div class="topbar">${mine()?'<span class="word">Vow</span>':'<button class="back" id="mehome" style="padding:0">← My vows</button>'}<span class="small mute">${dateLine()}</span></div>
+  h.innerHTML=`<div class="topbar">${mine()?'<span id="gooSlot"></span>':'<button class="back" id="mehome" style="padding:0">← My vows</button>'}<span class="small mute">${dateLine()}</span></div>
   ${mine()&&editName?`<div style="display:flex;gap:8px;margin-top:24px"><input type="text" id="nameIn" value="${esc(name)}" maxlength="40" placeholder="Your name" aria-label="Your name"><button class="btn" id="nameOk" style="min-height:44px">Save</button></div>`:`<h1>${esc(name||(mine()?'Your name':'A mate'))}</h1>`}
   <p class="small mute" style="margin:6px 0 0">${act.length} active ${act.length===1?'vow':'vows'} · ${all.length-act.length} closed${mine()&&!editName?' · <button class="link" id="nameEdit" style="color:var(--mute)">edit name</button>':''}</p>
   ${all.length?hero(nmt,0)+`<div class="stats s3"><div><b>${tot.done}</b><span>kept</span></div><div><b>${tot.blips}</b><span>blips</span></div><div><b>${tot.cb}</b><span>comebacks</span></div></div>`:''}`;
@@ -437,7 +473,7 @@ function goalView(){
   ${mine()&&!over(g)?`<div class="vowlinks"><button class="link" id="vowEdit">Edit</button><button class="link" id="lenEdit">Change length</button><button class="link" id="end" style="color:var(--mute)">End early</button></div><div id="vowAsk"></div><div id="lenAsk"></div><div id="endAsk"></div>`:''}</section>`:'');
 }
 function render(){
-  head();const m=$('#main');
+  head();placeGoo();const m=$('#main');
   if(!me){m.innerHTML=signInView();return}
   if(!mine()&&['new','crew'].includes(view))view='home';
   m.innerHTML=view==='goal'?goalView():view==='new'?newView():view==='crew'?crewView():homeView();
