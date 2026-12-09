@@ -4,14 +4,19 @@
 //
 // Secrets it needs (Supabase > Edge Functions > Secrets):
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (e.g. mailto:you@example.com), CRON_SECRET
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
+// SUPABASE_URL and the server key are provided by Supabase automatically.
 
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const env = (k: string) => Deno.env.get(k) ?? "";
 webpush.setVapidDetails(env("VAPID_SUBJECT") || "mailto:admin@example.com", env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
-const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+// Server key: older projects provide SUPABASE_SERVICE_ROLE_KEY; newer ones provide SUPABASE_SECRET_KEYS (JSON)
+function serverKey() {
+  if (env("SUPABASE_SERVICE_ROLE_KEY")) return env("SUPABASE_SERVICE_ROLE_KEY");
+  try { const k = JSON.parse(env("SUPABASE_SECRET_KEYS") || "{}"); return k.default ?? Object.values(k)[0] ?? ""; } catch { return ""; }
+}
+const db = createClient(env("SUPABASE_URL"), serverKey(), { auth: { persistSession: false } });
 
 const REMIND_WITHIN_MIN = 60;
 
