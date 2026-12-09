@@ -4,108 +4,149 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vow</title>
-<meta name="theme-color" content="#22303d">
+<meta name="theme-color" content="#F2F0EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1317);--ink:light-dark(#151a1f,#e8ecf0);--mute:light-dark(#5d6873,#9aa6b2);--line:light-dark(#dde2e7,#28323c);--steel:light-dark(#22303d,#1b2530);--on:#eef2f5;--done:light-dark(#22303d,#b9c9d8);--doneInk:light-dark(#ffffff,#0f1317);--red:#d8391d;--gold:#efb000;--card:light-dark(#f3f5f7,#161d24)}
+/* Vow: strict, plain, honest. Stone ground, black ink, one bronze accent for what matters. */
+:root{color-scheme:light;--bg:#F2F0EC;--ink:#121212;--mute:#5E5C57;--line:#D6D3CC;--card:#FFFFFF;--acc:#9A5528;--blip:#7A2F2A;--soft:#E4E1DB}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
-.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Inter Tight',Inter,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:0 24px}
 .mute{color:var(--mute)}.small{font-size:13px}
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 16px Archivo,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
-.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-header.top{background:var(--steel);color:var(--on);padding-top:env(safe-area-inset-top)}
-.top .in{padding-block:clamp(22px,4vw,40px)}
-.top .k{font-size:13px;opacity:.75}
-.prof{display:flex;align-items:center;gap:14px;margin-top:10px}
-.av{flex:none;width:58px;height:58px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:800 26px Archivo,sans-serif}
-.top h1{font-size:clamp(30px,8vw,44px)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
-.stats div{background:rgba(255,255,255,.08);border-radius:10px;padding:10px}
-.stats b{display:block;font-size:24px;line-height:1.1}
-.stats span{font-size:13px;opacity:.75}
-.nmt{margin-top:10px;padding:10px 12px;border-radius:10px;border:2px solid var(--gold);font-size:15px}
-.nmt b{color:var(--gold);font-size:20px}
-.nmt span{opacity:.8;font-size:13px}
-.back{background:none;border:0;color:var(--on);font:700 15px Archivo,sans-serif;padding:8px 0;cursor:pointer;min-height:44px}
-.card{background:var(--card);border-radius:14px;padding:20px;margin-top:18px}
-.card h2{font-size:24px;margin-bottom:8px}
-.sechead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px}
-.sechead h2{font-size:24px}
-.goal,.person{display:block;width:100%;text-align:left;background:var(--card);border:0;border-radius:14px;padding:16px 18px;margin-top:12px;cursor:pointer;color:var(--ink);font:inherit}
-.goal h3,.person h3{font-size:19px}
-.goal .meta{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:14px;color:var(--mute)}
-.pill{flex:none;font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px;white-space:nowrap}
-.p-done{background:var(--done);color:var(--doneInk)}.p-due{border:2px dashed var(--red);color:var(--red)}.p-blip{background:var(--red);color:#fff}.p-closed{border:2px solid var(--line);color:var(--mute)}
-.bar{height:8px;border-radius:99px;background:var(--line);margin-top:10px;overflow:hidden;display:flex}
-.bar i{display:block;height:100%}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:0;background:var(--ink);color:var(--bg);font:600 15px Inter,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.link{background:none;border:0;padding:0;font:500 13px Inter,sans-serif;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+header.top{padding-top:env(safe-area-inset-top)}
+.top .in{padding-top:24px}
+.topbar{display:flex;justify-content:space-between;align-items:baseline}
+.word{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.01em}
+.top h1{font-size:clamp(32px,9vw,40px);margin-top:24px}
+.back{background:none;border:0;color:var(--mute);font:500 14px Inter,sans-serif;padding:8px 0;cursor:pointer;min-height:44px}
+.hero{margin-top:22px;padding:16px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:12px}
+.hero b{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:56px;line-height:1;letter-spacing:-.03em;color:var(--acc)}
+.hero span{font-size:14px;line-height:1.35}
+.hero small{display:block;color:var(--mute);font-size:12px}
+.stats{padding:14px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-bottom:1px solid var(--line)}
+.stats.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats b{display:block;font-family:'Inter Tight',sans-serif;font-weight:700;font-size:22px;line-height:1.2}
+.stats span{font-size:12px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);padding:18px;margin-top:20px}
+.card h2{font-size:20px;margin-bottom:6px}
+.sechead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:30px}
+.sechead h2{font-size:15px}
+.goal,.person{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:0;padding:16px;margin-top:10px;cursor:pointer;color:var(--ink);font:inherit}
+.goal h3,.person h3{font-size:18px}
+.gtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.gtop span{font-size:13px;color:var(--mute);white-space:nowrap}
+.gfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:13px}
+.tag{font-size:13px;font-weight:600;padding:8px 14px;background:var(--ink);color:var(--bg);white-space:nowrap}
+.ok{color:var(--acc);font-weight:600}.bad{color:var(--blip);font-weight:600}
+.strip{display:flex;gap:2px;margin-top:12px}
+.strip i{flex:1 1 0;max-width:14px;height:14px;background:var(--ink)}
+.strip i.b{background:transparent;box-shadow:inset 0 0 0 2px var(--blip)}
+.strip i.c{box-shadow:inset 0 0 0 2px var(--acc)}
+.strip i.t{background:transparent;box-shadow:inset 0 0 0 1px var(--ink)}
 .field{display:block;margin-top:14px}
 .field span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
-input[type=text],input[type=email],textarea,select,input[type=time]{width:100%;font:16px Archivo,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=text],input[type=email],input[type=password],input[type=number],textarea,select,input[type=time]{width:100%;font:16px Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--ink)}
 textarea{min-height:76px;resize:vertical}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.row>*{flex:1 1 160px}
-video{width:100%;max-height:60vh;border-radius:10px;background:#000;margin-top:12px;display:block}
-.banner{border-left:5px solid var(--gold);background:light-dark(#fff7dd,#2a2410);padding:14px 16px;border-radius:8px;margin-bottom:14px}
-.blipnote{border-left-color:var(--red);background:light-dark(#fdeae6,#2b1612)}
-.due{font-size:15px;font-weight:700;margin:4px 0 12px}
+.row>*{flex:1 1 140px}
+video{width:100%;max-height:60vh;background:#000;margin-top:12px;display:block}
+.banner{border-left:3px solid var(--acc);background:var(--card);padding:14px 16px;margin-bottom:14px}
+.blipnote{border-left-color:var(--blip)}
+.due{font-size:14px;color:var(--mute);margin:2px 0 14px}
 .empty{text-align:center;padding:34px 20px}
 .mhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.mhead h2{margin:0;font-size:22px}
-.nav{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:800 20px Archivo,sans-serif;cursor:pointer}
+.mhead h2{margin:0;font-size:17px}
+.nav{width:44px;height:44px;border:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:500 18px Inter,sans-serif;cursor:pointer}
 .nav[disabled]{opacity:.3;cursor:default}
-.wk,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.wk{margin-top:14px;font-size:12px;color:var(--mute);text-align:center;font-weight:700}
+.wk,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk{margin-top:12px;font-size:11px;color:var(--mute);text-align:center}
 .cal{margin-top:6px}
-.d{aspect-ratio:1;border-radius:9px;border:2px solid transparent;background:transparent;padding:4px;font:700 13px Archivo,sans-serif;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.d b{font-size:clamp(15px,4.5vw,20px);line-height:1}
-.d.in{border-color:var(--line);color:var(--ink);cursor:pointer}
-.d.done{background:var(--done);border-color:var(--done);color:var(--doneInk)}
-.d.blip{background:var(--red);border-color:var(--red);color:#fff}
-.d.comeback{box-shadow:0 0 0 3px var(--gold) inset}
-.d.today{border-color:var(--red);border-style:dashed;color:var(--red)}
-.d.sel{outline:3px solid var(--gold);outline-offset:1px}
-.key{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:13px;color:var(--mute)}
-.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.mile{display:inline-block;margin-top:14px;background:var(--gold);color:#1a1300;font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px}
-.rxbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.rx{min-height:44px;min-width:56px;padding:0 12px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 18px Archivo,sans-serif;cursor:pointer}
-.rx b{font-size:14px}
-.rx.on{border-color:var(--gold);background:light-dark(#fff7dd,#2a2410)}
-.cm{margin-top:10px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:15px;overflow-wrap:anywhere}
+.d{aspect-ratio:1;border:0;background:transparent;padding:0;font:600 13px Inter,sans-serif;color:var(--mute);display:flex;align-items:center;justify-content:center}
+.d.in{box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);cursor:pointer}
+.d.done{background:var(--ink);color:var(--bg);box-shadow:none}
+.d.blip{background:transparent;color:var(--blip);box-shadow:inset 0 0 0 2px var(--blip)}
+.d.comeback{box-shadow:inset 0 0 0 3px var(--acc)}
+.d.today{background:var(--card);box-shadow:inset 0 0 0 1px var(--ink)}
+.d.sel{outline:2px solid var(--acc);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--mute)}
+.key i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.rail{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc(50% - 96px) 10px;margin:14px -24px 0;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rc{flex:0 0 240px;height:320px;scroll-snap-align:center;position:relative;background:#1A1A19;color:var(--bg);opacity:.45;transform:scale(.92);transition:opacity .2s,transform .2s;overflow:hidden;cursor:pointer;border:0;padding:0;font:inherit;text-align:left}
+.rc.on{opacity:1;transform:none}
+.rc .lab{position:absolute;top:12px;left:12px;font-size:12px;font-weight:600;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.rc .vbox,.rc .vbox video,.rc .vbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;margin:0;max-height:none}
+.rc .vbox p{position:absolute;bottom:12px;left:12px;margin:0;color:#A9A69F}
+.rc.blip{background:var(--blip)}
+.rc.wait{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.rc.cb{box-shadow:inset 0 0 0 3px var(--acc)}
+.rc .mid{position:absolute;left:12px;right:12px;bottom:14px;font-size:14px}
+.ticks{display:flex;justify-content:center;gap:2px;margin-top:10px}
+.ticks i{flex:0 1 6px;height:3px;background:#8C8983}
+.ticks i.b{background:var(--blip)}.ticks i.on{flex-basis:18px;background:var(--ink)}.ticks i.t{background:var(--line)}
+.mile{margin:0 0 8px;color:var(--acc);font-weight:600;font-size:13px}
+.seen{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.seenb{min-height:40px;padding:0 16px;border:1px solid var(--ink);border-radius:0;background:transparent;font:600 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.seenb.on{background:var(--ink);color:var(--bg)}
+.cm{margin-top:10px;padding-top:10px;border-top:1px solid var(--soft);font-size:14px;overflow-wrap:anywhere}
 .cmrow{display:flex;gap:8px;margin-top:12px}
 .cmrow input{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{min-height:40px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Archivo,sans-serif;cursor:pointer}
+.chip{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .crewrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .crewrow:first-child{border-top:0}
-.x{background:none;border:0;color:var(--red);font:700 15px Archivo,sans-serif;min-height:44px;cursor:pointer}
-#rec{position:fixed;inset:0;background:#000;color:#fff;z-index:20;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#rec video{flex:1;width:100%;max-height:none;object-fit:cover;border-radius:0;margin:0;background:#000}
-#rec .live{transform:scaleX(-1)}
-#rec .bar2{display:flex;gap:10px;padding:16px;align-items:center;justify-content:center;flex-wrap:wrap}
-#rec .bar2 .btn{flex:1 1 140px}
-#rtime{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:800;padding:4px 14px;border-radius:99px;display:none}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:700;display:none;z-index:30}
-#busy{position:fixed;inset:0;background:rgba(0,0,0,.6);color:#fff;display:none;align-items:center;justify-content:center;font-weight:800;font-size:20px;z-index:25}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.x{background:none;border:0;color:var(--blip);font:600 14px Inter,sans-serif;min-height:44px;cursor:pointer}
+.mates .m{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;font:15px Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.vowtxt p{margin:8px 0 0;font-size:15px;line-height:1.5}
+.vowlinks{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+#rec{position:fixed;inset:0;background:#0E0E0D;color:#F2F0EC;z-index:20;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#rec .rtop{display:flex;justify-content:space-between;align-items:baseline;padding:18px 24px 14px}
+#rec .rtop small{display:block;font-size:13px;color:#A9A69F}
+#rec .rtop b{font-family:'Inter Tight',sans-serif;font-size:19px}
+#rec .rtop button{background:none;border:0;color:#A9A69F;font:500 14px Inter,sans-serif;min-height:44px;cursor:pointer}
+#rec .rstage{flex:1;position:relative;min-height:0;background:#2A2926;margin:0 12px}
+#rec .rstage>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;margin:0;max-height:none;background:#000}
+#rec [hidden]{display:none!important}
+#rsrc{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+#rec .rmode{display:flex;justify-content:center;gap:4px;padding:16px 16px 0}
+#rec .rmode button{min-height:36px;padding:0 16px;border:0;background:transparent;color:#A9A69F;font:600 13px Inter,sans-serif;cursor:pointer}
+#rec .rmode button.on{background:#F2F0EC;color:#0E0E0D}
+#rec .bar2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;padding:16px 32px 10px;min-height:108px}
+#rec .bar2 .btn{grid-column:span 3}
+#rec .shut{justify-self:center;width:76px;height:76px;border-radius:50%;border:2px solid #F2F0EC;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#rec .shut i{display:block;width:58px;height:58px;border-radius:50%;background:var(--acc)}
+#rec .shut.stop i{width:26px;height:26px;border-radius:0}
+#rec .shut.photo i{background:#F2F0EC}
+#rec .flip{justify-self:end;width:48px;height:48px;border-radius:50%;border:1px solid #5E5C57;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#rec .review{grid-column:span 3;display:flex;gap:10px}
+#rec .review .btn{flex:1}
+#rec .review .btn.alt{color:#F2F0EC;border-color:#5E5C57}
+#rec .motto{margin:0;padding:0 24px 16px;text-align:center;font-size:12px;color:#8C8983}
+#rtime{position:absolute;top:calc(env(safe-area-inset-top) + 86px);left:50%;transform:translateX(-50%);background:rgba(14,14,13,.75);color:#F2F0EC;font:600 15px 'Inter Tight',sans-serif;padding:6px 12px;display:none;z-index:3}
+#rtime:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#C0392B;margin-right:8px;vertical-align:1px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:92vw;background:var(--ink);color:var(--bg);padding:12px 18px;font-weight:600;font-size:14px;display:none;z-index:30}
+#busy{position:fixed;inset:0;background:rgba(14,14,13,.7);color:#F2F0EC;display:none;align-items:center;justify-content:center;font-weight:600;font-size:18px;z-index:25}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap in" id="head"><div class="k">Vow</div><h1>Keep your word.</h1><p>Loading…</p></div></header>
+<header class="top"><div class="wrap in" id="head"><div class="topbar"><span class="word">Vow</span></div><h1>Keep your word.</h1><p class="mute">Loading…</p></div></header>
 <main class="wrap" id="main"></main>
-<footer class="wrap small mute" style="padding:32px max(4vw,16px)">Only you and the crew you invite can see your vows. Check-in videos are deleted when you close a vow.</footer>
+<footer class="wrap small mute" style="padding:40px 24px 32px">Only you and the crew you invite can see your vows. Check-in videos are deleted when you close a vow.</footer>
 
-<div id="rec"><div id="rtime"></div><video id="rv" playsinline muted autoplay></video><div class="bar2" id="rbar"></div></div>
+<div id="rec"><div class="rtop" id="rtop"></div><div class="rstage"><canvas id="rc" width="720" height="1280"></canvas><video id="rv" playsinline hidden></video><img id="ri" alt="Your photo" hidden></div><div id="rtime"></div><div class="rmode" id="rmode"><button id="mVideo" class="on">Video</button><button id="mPhoto">Photo</button></div><div class="bar2" id="rbar"></div><p class="motto">Keep your word.</p><video id="rsrc" playsinline muted autoplay></video></div>
 <div id="toast" role="status"></div>
 <div id="busy">Uploading…</div>
 
@@ -126,7 +167,9 @@ const busy=(on,msg='Uploading…')=>{$('#busy').textContent=msg;$('#busy').style
 
 const C=window.VOW_CONFIG||{};
 if(!C.url||C.url.includes('YOUR-')){$('#main').innerHTML='<div class="card"><h2>Not set up yet.</h2><p>Put your Supabase URL and key in config.js.</p></div>';throw new Error('config')}
-const sb=window.supabase.createClient(C.url,C.key);
+if(!window.supabase){$('#main').innerHTML='<div class="card"><h2>Couldn’t load Vow.</h2><p class="mute">Part of the app didn’t download. Check your connection and try again.</p><div class="row"><button class="btn" onclick="location.reload()">Retry</button></div></div>';throw new Error('supabase-js missing')}
+// No cross-tab lock: on phones with several tabs/app windows open, the default lock can hang forever.
+const sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:async(_n,_t,fn)=>await fn()}});
 
 let reacts={};
 let me=null,myName='',viewing=null,person={name:''},goalsList=[],following=[],myCrew=[];
@@ -180,79 +223,84 @@ function stats(ds){
 }
 const dayNo=g=>Math.min(g.days,Math.max(1,Math.round((parse(today())-parse(g.start))/864e5)+1));
 const sorted=()=>[...goalsList].sort((a,b)=>(!!a.closed-!!b.closed)||(a.created<b.created?-1:1));
-const vbox=path=>path?`<div class="vbox" data-path="${esc(path)}"><p class="small mute">Loading video…</p></div>`:'';
-async function hydrate(){
-  for(const el of document.querySelectorAll('.vbox[data-path]')){
-    const p=el.dataset.path;
-    if(!urls[p]){const r=await sb.storage.from('checkins').createSignedUrl(p,3600);if(r.error){el.innerHTML='<p class="small mute">Video unavailable.</p>';continue}urls[p]=r.data.signedUrl}
-    el.innerHTML=`<video src="${esc(urls[p])}" controls playsinline preload="metadata"></video>`;
+const vbox=path=>path?`<div class="vbox" data-path="${esc(path)}"><p class="small mute">Loading…</p></div>`:'';
+async function hydrate(near){
+  const els=[...document.querySelectorAll('.vbox[data-path]')].filter(el=>!el.dataset.done&&(!el.closest('.rc')||near===undefined||Math.abs(+el.closest('.rc').dataset.i-near)<=2));
+  for(const el of els){
+    const p=el.dataset.path;el.dataset.done='1';
+    if(!urls[p]){const r=await sb.storage.from('checkins').createSignedUrl(p,3600);if(r.error){el.innerHTML='<p class="small mute">Unavailable.</p>';continue}urls[p]=r.data.signedUrl}
+    el.innerHTML=/\.(jpe?g|png|webp)$/i.test(p)?`<img src="${esc(urls[p])}" alt="Check-in photo">`:`<video src="${esc(urls[p])}" controls playsinline preload="metadata"></video>`;
   }
 }
 
-// ---------- reactions ----------
-const KINDS=[['fire','🔥'],['strong','💪'],['fist','👊'],['clap','👏']];
-const MILES={1:'Day 1 · First check-in',7:'One week',14:'Two weeks',30:'30 days',50:'50 days',60:'60 days',90:'90 days',100:'100 days'};
+// ---------- seen + comments ----------
+const MILES={1:'Day 1 · First check-in',7:'One week',14:'Two weeks',30:'30 days',50:'50 days',60:'60 days',90:'90 days',100:'100 days',180:'180 days',365:'One year'};
 function milestone(i,g){const n=i+1;if(n===g.days&&n>1)return'Final day';return MILES[n]||''}
-function reactBlock(c,i,g){
+// Any non-comment reaction counts as "seen" (older emoji reactions included)
+const seenBy=c=>{const list=(reacts[c.id]||[]).filter(r=>r.kind!=='comment'||r.author!==me.id&&r.owner!==r.author);const ids=[...new Set(list.map(r=>r.author))];return ids.map(id=>{const r=list.find(x=>x.author===id);return{id,name:id===me.id?'You':(r.author_name||'A mate')}})};
+function seenBlock(c,i,g){
   if(!c||!c.id)return'';
-  const list=reacts[c.id]||[],mineR=k=>list.find(r=>r.kind===k&&r.author===me.id);
-  const m=milestone(i,g);
-  const btns=KINDS.map(([k,e])=>{const n=list.filter(r=>r.kind===k).length,on=!!mineR(k);
-    return`<button class="rx${on?' on':''}" data-react="${k}" data-ci="${esc(c.id)}" aria-pressed="${on}" aria-label="${k}">${e}${n?` <b>${n}</b>`:''}</button>`}).join('');
-  const who=[...new Set(list.filter(r=>r.kind!=='comment').map(r=>r.author===me.id?'You':(r.author_name||'A mate')))];
-  const coms=list.filter(r=>r.kind==='comment');
-  return`${m?`<div class="mile">${esc(m)}</div>`:''}<div class="rxbar">${btns}</div>
-  ${who.length?`<p class="small mute" style="margin:6px 0 0">${esc(who.slice(0,4).join(', '))}${who.length>4?` +${who.length-4}`:''} reacted</p>`:''}
-  ${coms.map(r=>`<div class="cm"><b>${esc(r.author===me.id?'You':(r.author_name||'A mate'))}</b> ${esc(r.comment)}${r.author===me.id?` <button class="x" data-delc="${esc(r.id)}" style="min-height:0;font-size:13px">delete</button>`:''}</div>`).join('')}
-  <div class="cmrow"><input type="text" id="cm-${esc(c.id)}" maxlength="280" placeholder="${mine()?'Reply to your crew…':'Say something to him…'}"><button class="btn" data-comment="${esc(c.id)}" style="min-height:44px;padding:0 16px">Send</button></div>`;
+  const who=seenBy(c),onMe=who.some(w=>w.id===me.id),coms=(reacts[c.id]||[]).filter(r=>r.kind==='comment');
+  const names=who.map(w=>w.name);
+  return`<div class="seen">${mine()?`<span class="small mute">${who.length?`Seen by ${esc(names.slice(0,4).join(', '))}${names.length>4?` +${names.length-4}`:''}`:'Not seen yet'}</span>`
+    :`<button class="seenb${onMe?' on':''}" data-seen="${esc(c.id)}" aria-pressed="${onMe}">Seen${who.length?` · ${who.length}`:''}</button>${who.length?`<span class="small mute">${esc(names.slice(0,4).join(', '))}${names.length>4?` +${names.length-4}`:''}</span>`:''}`}</div>
+  ${coms.map(r=>`<p class="cm"><b style="font-weight:600">${esc(r.author===me.id?'You':(r.author_name||'A mate'))}</b> ${esc(r.comment)}${r.author===me.id?` <button class="link" data-delc="${esc(r.id)}" style="color:var(--mute);margin-left:6px">delete</button>`:''}</p>`).join('')}
+  <div class="cmrow"><input type="text" id="cm-${esc(c.id)}" maxlength="280" placeholder="${mine()?'Reply to your crew':'Say something to him'}" aria-label="Comment"><button class="btn" data-comment="${esc(c.id)}" style="min-height:44px;padding:0 16px">Send</button></div>`;
 }
 
 // ---------- views ----------
+const dateLine=()=>new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+function hero(n,blips){return`<div class="hero"><b>${n}</b><span>${n===1?'day':'days'}<br>never missed twice${n===0&&blips>1?'<small>Missed twice. Today starts the count again.</small>':''}</span></div>`}
 function head(){
   const h=$('#head');
-  if(!me){h.innerHTML='<div class="k">Vow</div><h1 style="margin-top:8px">Keep your word.</h1><p style="opacity:.85">One goal. One live check-in a day. Your mates watching.</p>';return}
+  if(!me){h.innerHTML='<div class="topbar"><span class="word">Vow</span></div><h1>Keep your word.</h1><p class="mute" style="margin:8px 0 0">One vow. One live check-in a day. Your mates watching.</p>';return}
   if(view==='goal'){const g=goalsList.find(x=>x.id===gid);if(g){const st=stats(days(g));
-    h.innerHTML=`<button class="back" id="home">← ${mine()?'My vows':esc(person.name||'Back')}</button>
-    <div class="k">${g.closed?'Closed':over(g)?'Finished':`Day ${dayNo(g)} of ${g.days}`}</div><h1 style="margin-top:6px">${esc(g.title)}</h1>
-    <div class="stats"><div><b>${st.done}</b><span>ticks</span></div><div><b>${st.blips}</b><span>blips</span></div><div><b>${st.cb}</b><span>comebacks</span></div><div><b>${st.streak}</b><span>streak</span></div></div>
-    <div class="nmt"><b>${st.nmt}</b> ${st.nmt===1?'day':'days'} never missed twice${st.nmt===0&&st.blips>1?'<span> · Missed twice. Today starts the count again.</span>':''}</div>`;return}}
-  if(view==='new'||view==='crew'){h.innerHTML=`<button class="back" id="home">← My vows</button><h1 style="margin-top:6px">${view==='new'?'New vow':'Your crew'}</h1>`;return}
-  const all=goalsList,tot=all.map(g=>stats(days(g))).reduce((a,s)=>({done:a.done+s.done,blips:a.blips+s.blips,cb:a.cb+s.cb}),{done:0,blips:0,cb:0});
+    h.innerHTML=`<button class="back" id="home">← ${mine()?'All vows':esc(person.name||'Back')}</button>
+    <p class="small mute" style="margin:14px 0 0">${g.closed?'Closed':over(g)?'Finished':`Day ${dayNo(g)} of ${g.days}`} · ${nice(g.start)} – ${nice(endD(g))}</p>
+    <h1 style="margin-top:6px">${esc(g.title)}</h1>${hero(st.nmt,st.blips)}
+    <div class="stats"><div><b>${st.done}</b><span>kept</span></div><div><b>${st.blips}</b><span>blips</span></div><div><b>${st.cb}</b><span>comebacks</span></div><div><b>${st.streak}</b><span>streak</span></div></div>`;return}}
+  if(view==='new'||view==='crew'){h.innerHTML=`<button class="back" id="home">← All vows</button><h1 style="margin-top:14px">${view==='new'?'New vow':'Your crew'}</h1>`;return}
+  const all=goalsList,act=all.filter(g=>!g.closed),sts=all.map(g=>stats(days(g)));
+  const tot=sts.reduce((a,s)=>({done:a.done+s.done,blips:a.blips+s.blips,cb:a.cb+s.cb}),{done:0,blips:0,cb:0});
+  const nmt=act.length?Math.max(...act.map(g=>stats(days(g)).nmt)):0;
   const name=mine()?myName:person.name;
-  h.innerHTML=`${mine()?'<div class="k">Vow</div>':'<button class="back" id="mehome">← My vows</button>'}
-  <div class="prof"><div class="av">${esc((name||'?').trim().charAt(0).toUpperCase()||'?')}</div><div>
-  ${mine()&&editName?`<div style="display:flex;gap:8px"><input type="text" id="nameIn" value="${esc(name)}" maxlength="40" placeholder="Your name"><button class="btn" id="nameOk" style="min-height:44px">Save</button></div>`:`<h1>${esc(name||(mine()?'Your name':'A mate'))}</h1>`}
-  <div class="small" style="opacity:.75">${all.filter(g=>!g.closed).length} active · ${all.filter(g=>g.closed).length} closed${mine()&&!editName?' · <button class="back" id="nameEdit" style="min-height:0;padding:0;font-size:13px;text-decoration:underline">edit name</button>':''}</div></div></div>
-  <div class="stats"><div><b>${all.filter(g=>!g.closed).length}</b><span>active</span></div><div><b>${tot.done}</b><span>ticks</span></div><div><b>${tot.blips}</b><span>blips</span></div><div><b>${tot.cb}</b><span>comebacks</span></div></div>`;
+  h.innerHTML=`<div class="topbar">${mine()?'<span class="word">Vow</span>':'<button class="back" id="mehome" style="padding:0">← My vows</button>'}<span class="small mute">${dateLine()}</span></div>
+  ${mine()&&editName?`<div style="display:flex;gap:8px;margin-top:24px"><input type="text" id="nameIn" value="${esc(name)}" maxlength="40" placeholder="Your name" aria-label="Your name"><button class="btn" id="nameOk" style="min-height:44px">Save</button></div>`:`<h1>${esc(name||(mine()?'Your name':'A mate'))}</h1>`}
+  <p class="small mute" style="margin:6px 0 0">${act.length} active ${act.length===1?'vow':'vows'} · ${all.length-act.length} closed${mine()&&!editName?' · <button class="link" id="nameEdit" style="color:var(--mute)">edit name</button>':''}</p>
+  ${all.length?hero(nmt,0)+`<div class="stats s3"><div><b>${tot.done}</b><span>kept</span></div><div><b>${tot.blips}</b><span>blips</span></div><div><b>${tot.cb}</b><span>comebacks</span></div></div>`:''}`;
 }
-function pill(g){
-  if(g.closed)return'<span class="pill p-closed">Closed</span>';
-  if(over(g))return'<span class="pill p-due">Finished</span>';
+function status(g){
+  if(g.closed)return`<span class="mute">Closed · ${nice(g.start)} – ${nice(endD(g))}</span>`;
+  if(over(g))return'<span class="mute">Finished · debrief due</span>';
   const x=days(g).find(y=>y.d===today());if(!x)return'';
-  return x.st==='done'?'<span class="pill p-done">✓ Done today</span>':x.st==='blip'?'<span class="pill p-blip">✕ Blip</span>':`<span class="pill p-due">Due ${t12(g.deadline)}</span>`;
+  const seen=x.c&&x.c.id?seenBy(x.c).length:0;
+  return x.st==='done'?`<span class="ok">Kept today</span>${seen?`<span class="mute">Seen by ${seen}</span>`:''}`
+    :x.st==='blip'?'<span class="bad">Blip today</span>'
+    :`<span>Due by ${t12(g.deadline)}</span>${mine()?'<span class="tag">Check in</span>':''}`;
+}
+function strip(g){
+  const ds=days(g).filter(x=>x.st!=='future'&&x.st!=='none').slice(-30);
+  return`<div class="strip" aria-hidden="true">${ds.map(x=>`<i class="${x.st==='blip'?'b':x.st==='today'?'t':''}${x.comeback?' c':''}"></i>`).join('')}</div>`;
 }
 function signInView(){
-  return`<section class="card"><h2>Sign in</h2><p class="mute">Use the email your mate invited, if you were invited.</p>
+  return`<section class="card"><h2>Sign in</h2><p class="mute" style="margin:0">Use the email your mate invited, if you were invited.</p>
   <label class="field"><span>Email</span><input type="email" id="email" autocomplete="email" inputmode="email"></label>
-  <label class="field"><span>Password</span><input type="password" id="pw" autocomplete="current-password" style="width:100%;font:16px Archivo,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label>
+  <label class="field"><span>Password</span><input type="password" id="pw" autocomplete="current-password"></label>
   <div class="row"><button class="btn" id="pwIn">Sign in</button><button class="btn alt" id="pwUp">Create account</button></div>
   <p class="small mute" id="sent"></p>
-  <p class="small mute">Already have an account but no password? <button class="back" id="send" style="color:var(--ink);min-height:0;padding:0;font-size:13px;text-decoration:underline">Email me a sign-in link</button>, then set a password inside the app.</p></section>`;
+  <p class="small mute">Already have an account but no password? <button class="link" id="send">Email me a sign-in link</button></p></section>`;
 }
 function homeView(){
   const all=sorted();let h='';
-  if(mine()&&!myName)h+=`<div class="banner" style="margin-top:18px"><b>Add your name</b> so your crew knows whose vows these are. Tap “edit name” above.</div>`;
+  if(mine()&&!myName)h+=`<div class="banner" style="margin-top:20px"><b>Add your name</b> so your crew knows whose vows these are. Tap “edit name” above.</div>`;
   if(!all.length)h+=mine()?`<div class="card empty"><h2>No vows yet.</h2><p class="mute">Set one goal, then check in live once a day.</p><div class="row" style="justify-content:center"><button class="btn" id="add" style="flex:0 1 240px">Make your first vow</button></div></div>`:`<div class="card empty"><h2>No vows yet.</h2></div>`;
-  else h+=`<div class="sechead"><h2>${mine()?'Your vows':esc((person.name||'Their')+'’s vows')}</h2>${mine()?'<button class="btn" id="add" style="min-height:44px;padding:0 16px">+ New vow</button>':''}</div>
-  ${all.map(g=>{const st=stats(days(g)),w=n=>(n/g.days*100).toFixed(1)+'%';
-    return`<button class="goal" data-g="${esc(g.id)}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><h3>${esc(g.title)}</h3>${pill(g)}</div>
-    <div class="meta"><span>${g.closed?`${nice(g.start)} – ${nice(endD(g))}`:`Day ${dayNo(g)} of ${g.days}`}</span><span>${st.done} ✓ · ${st.blips} ✕ · streak ${st.streak}${(()=>{const tc=g.checkins[today()],n=tc&&tc.id?(reacts[tc.id]||[]).length:0;return n?` · ${n} ${n===1?'reaction':'reactions'} today`:''})()}</span></div>
-    <div class="bar"><i style="width:${w(st.done)};background:var(--done)"></i><i style="width:${w(st.blips)};background:var(--red)"></i></div></button>`}).join('')}`;
+  else h+=`<div class="sechead"><h2>${mine()?'Today':esc((person.name||'Their')+'’s vows')}</h2>${mine()?'<button class="link" id="add">New vow</button>':''}</div>
+  ${all.map(g=>`<button class="goal" data-g="${esc(g.id)}"><div class="gtop"><h3>${esc(g.title)}</h3><span>${g.closed?'':`Day ${dayNo(g)} / ${g.days}`}</span></div>${g.closed?'':strip(g)}<div class="gfoot">${status(g)}</div></button>`).join('')}`;
   if(mine()){
-    h+=`<div class="sechead"><h2>Your crew</h2><button class="btn alt" id="crew" style="min-height:44px;padding:0 16px">${myCrew.length?'Manage':'Invite mates'}</button></div>
-    <p class="mute" style="margin:6px 0 0">${myCrew.length?`${myCrew.length} ${myCrew.length===1?'mate can':'mates can'} see your vows.`:'Nobody can see your vows yet.'}</p>`;
-    if(following.length)h+=`<div class="sechead"><h2>Mates you back</h2></div>${following.map(p=>`<button class="person" data-p="${esc(p.id)}"><h3>${esc(p.name)}</h3><p class="mute small" style="margin:4px 0 0">See their vows →</p></button>`).join('')}`;
-    h+=`<div class="row"><button class="btn alt" id="out">Sign out</button></div>`;
+    if(following.length)h+=`<div class="sechead"><h2>Mates you back</h2></div><div class="mates">${following.map(p=>`<button class="m person" data-p="${esc(p.id)}" style="margin:0;border-left:0;border-right:0;border-top:0;padding:14px 0;background:none"><span>${esc(p.name)}</span><span class="mute">See vows →</span></button>`).join('')}</div>`;
+    h+=`<div class="sechead"><h2>Your crew</h2><button class="link" id="crew">${myCrew.length?'Manage':'Invite mates'}</button></div>
+    <p class="mute small" style="margin:6px 0 0">${myCrew.length?`${myCrew.length} ${myCrew.length===1?'mate sees':'mates see'} your vows.`:'Nobody can see your vows yet.'}</p>`;
+    h+=`<div class="row" style="margin-top:28px"><button class="btn alt" id="out">Sign out</button></div>`;
   }
   return h;
 }
@@ -264,10 +312,10 @@ function crewView(){
 }
 function newView(){
   return`<section class="card"><p class="mute" style="margin-top:0">What you’re doing, for how long, and why. Then one live check-in a day, before your deadline.</p>
-  <label class="field"><span>The goal</span><input type="text" id="goal" maxlength="120" placeholder="Eat clean, train 4x a week"></label>
+  <label class="field"><span>The vow</span><input type="text" id="goal" maxlength="120" placeholder="Eat clean"></label>
   <label class="field"><span>Why it matters</span><textarea id="why" maxlength="600"></textarea></label>
-  <label class="field"><span>When I slip, I will…</span><textarea id="slip" maxlength="600" placeholder="Check in the next morning, no excuses, and call a mate"></textarea></label>
-  <div class="row"><label class="field"><span>Length (1–365 days)</span><input type="number" id="len" min="1" max="365" step="1" value="90" inputmode="numeric" style="width:100%;font:16px Archivo,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"></label>
+  <label class="field"><span>When I slip, I will…</span><textarea id="slip" maxlength="600" placeholder="Check in the next morning and tell my mates"></textarea></label>
+  <div class="row"><label class="field"><span>Length (1–365 days)</span><input type="number" id="len" min="1" max="365" step="1" value="90" inputmode="numeric"></label>
   <label class="field"><span>Daily deadline</span><input type="time" id="dl" value="21:00"></label></div>
   <div class="chips"><button class="chip" data-len="7">7</button><button class="chip" data-len="30">30</button><button class="chip" data-len="60">60</button><button class="chip" data-len="90">90</button><button class="chip" data-len="365">365</button></div>
   <p class="small mute">Starts today. You can extend it later. The deadline can’t be changed.</p>
@@ -276,19 +324,19 @@ function newView(){
 function action(g,ds){
   if(g.closed)return`<section class="card"><h2>Closed.</h2>${g.worked?`<p><b>Worked:</b> ${esc(g.worked)}</p>`:''}${g.didnt?`<p><b>Didn’t:</b> ${esc(g.didnt)}</p>`:''}</section>`;
   if(over(g)){const st=stats(ds);
-    if(!mine())return`<section class="card"><h2>Finished.</h2><p>${st.done} of ${g.days} days kept · ${st.blips} blips · ${st.cb} comebacks. Debrief coming.</p></section>`;
-    return`<section class="card"><h2>Debrief.</h2><p>${st.done} of ${g.days} days kept · ${st.blips} blips · ${st.cb} comebacks · best streak ${st.best}</p>
+    if(!mine())return`<section class="card"><h2>Finished.</h2><p style="margin:0">${st.done} of ${g.days} days kept · ${st.blips} blips · ${st.cb} comebacks. Debrief coming.</p></section>`;
+    return`<section class="card"><h2>Debrief.</h2><p style="margin:0">${st.done} of ${g.days} days kept · ${st.blips} blips · ${st.cb} comebacks · best streak ${st.best}</p>
     <label class="field"><span>What worked</span><textarea id="worked">${esc(draft.worked)}</textarea></label>
     <label class="field"><span>What didn’t</span><textarea id="didnt">${esc(draft.didnt)}</textarea></label>
     <div class="row"><button class="btn" id="close">Close vow</button></div><p class="small mute">Closing deletes this vow’s check-in videos. The record stays.</p></section>`}
   const t=ds.find(x=>x.d===today());if(!t)return'';const prev=ds[t.i-1],cb=prev&&prev.st==='blip';
-  if(t.st==='done')return`<section class="card"><h2>${mine()?'Done for today.':'✓ Checked in today.'}</h2>${t.c.note?`<p>${esc(t.c.note)}</p>`:''}${vbox(t.c.video_path)}${reactBlock(t.c,t.i,g)}</section>`;
-  if(t.st==='blip')return`<section class="card"><div class="banner blipnote" style="margin:0"><b>${mine()?'Today is a blip.':'Blip today.'}</b> ${mine()?`Tomorrow’s check-in is your comeback.<br>Your plan: ${esc(g.slip||'get back up')}`:'No check-in before the deadline. Send him a message.'}</div></section>`;
-  if(!mine())return`<section class="card">${cb?'<div class="banner blipnote"><b>Blipped yesterday.</b> Today is the comeback. A message helps.</div>':''}<h2>Not checked in yet.</h2><p class="due" id="due"></p></section>`;
+  if(t.st==='done')return`<section class="card"><h2>${mine()?'Kept today.':'Checked in today.'}</h2><p class="small mute" style="margin:0">${mine()?`Next check-in due tomorrow by ${t12(g.deadline)}.`:'See it in the check-ins below.'}</p></section>`;
+  if(t.st==='blip')return`<section class="card"><div class="banner blipnote" style="margin:0;padding-left:14px"><b>${mine()?'Today is a blip.':'Blip today.'}</b> ${mine()?`Tomorrow’s check-in is your comeback.<br>Your plan: ${esc(g.slip||'get back up')}`:'No check-in before the deadline. Send him a message.'}</div></section>`;
+  if(!mine())return`<section class="card">${cb?'<div class="banner blipnote"><b>Blipped yesterday.</b> Today is the comeback. A message helps.</div>':''}<h2>Not checked in yet.</h2><p class="due" id="due" style="margin-bottom:0"></p></section>`;
   return`<section class="card">${cb?`<div class="banner"><b>Yesterday was a blip.</b> Today’s check-in is your comeback.<br>Your plan: ${esc(g.slip||'get back up')}</div>`:''}
-  <h2>Check in.</h2><p class="due" id="due"></p>
-  <label class="field"><span>How are you going? (optional)</span><textarea id="note" maxlength="600">${esc(draft.note)}</textarea></label>
-  <div class="row"><button class="btn" id="recOpen">Record today’s check-in</button></div><p class="small mute">Filmed live, up to 30 seconds.</p></section>`;
+  <h2>Check in</h2><p class="due" id="due"></p>
+  <label class="field" style="margin-top:0"><span>How are you going? (optional)</span><textarea id="note" maxlength="600">${esc(draft.note)}</textarea></label>
+  <div class="row"><button class="btn" id="recOpen" style="flex-basis:100%">Check in now</button></div></section>`;
 }
 function calendar(g,ds){
   const map=Object.fromEntries(ds.map(x=>[x.d,x]));
@@ -297,30 +345,65 @@ function calendar(g,ds){
   const canPrev=new Date(cal.y,cal.m,0)>=new Date(s.getFullYear(),s.getMonth(),1),canNext=new Date(cal.y,cal.m+1,1)<=e;
   let cells='';for(let i=0;i<off;i++)cells+='<span></span>';
   for(let d=1;d<=n;d++){const k=ymd(new Date(cal.y,cal.m,d)),x=map[k];
-    if(!x){cells+=`<span class="d"><b>${d}</b></span>`;continue}
-    const mark=x.st==='done'?'✓':x.st==='blip'?'✕':'';
-    cells+=`<button class="d in ${x.st}${x.comeback?' comeback':''}${sel===k?' sel':''}" data-d="${k}" aria-label="${nice(k)}, ${x.st}"><b>${d}</b>${mark?`<span>${mark}</span>`:''}</button>`}
-  let det='';const x=map[sel];
-  if(x){const lbl=`Day ${x.i+1} · ${nice(x.d)}`;
-    det=x.c?`<div class="card"><h3>${lbl}${x.comeback?' · comeback':''}</h3><p class="mute small">Checked in ${new Date(x.c.created_at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</p>${x.c.note?`<p>${esc(x.c.note)}</p>`:''}${vbox(x.c.video_path)}${reactBlock(x.c,x.i,g)}</div>`
-      :`<div class="card"><h3>${lbl}</h3><p class="mute">${x.st==='blip'?'Blip. No check-in.':x.st==='today'?'Not checked in yet.':'Still to come.'}</p></div>`}
-  return`<section class="card"><div class="mhead"><button class="nav" id="prev" ${canPrev?'':'disabled'} aria-label="Previous month">‹</button><h2>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2><button class="nav" id="next" ${canNext?'':'disabled'} aria-label="Next month">›</button></div>
+    if(!x){cells+=`<span class="d">${d}</span>`;continue}
+    const word=x.st==='done'?(x.comeback?'kept, came back':'kept'):x.st==='blip'?'blip':x.st==='today'?'today':'to come';
+    cells+=`<button class="d in ${x.st}${x.comeback?' comeback':''}${sel===k?' sel':''}" data-d="${k}" aria-label="${nice(k)}, ${word}">${d}</button>`}
+  return`<section style="margin-top:28px"><div class="mhead"><button class="nav" id="prev" ${canPrev?'':'disabled'} aria-label="Previous month">‹</button><h2>${first.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</h2><button class="nav" id="next" ${canNext?'':'disabled'} aria-label="Next month">›</button></div>
   <div class="wk"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="cal">${cells}</div>
-  <div class="key"><span><i style="background:var(--done)"></i>Tick</span><span><i style="background:var(--red)"></i>Blip</span><span><i style="box-shadow:0 0 0 3px var(--gold) inset"></i>Comeback</span><span><i style="border:2px dashed var(--red)"></i>Today</span></div></section>${det}`;
+  <div class="key"><span><i style="background:var(--ink)"></i>Kept</span><span><i style="box-shadow:inset 0 0 0 2px var(--blip)"></i>Blip</span><span><i style="background:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)"></i>Came back</span><span><i style="box-shadow:inset 0 0 0 1px var(--ink);background:var(--card)"></i>Today</span></div></section>`;
+}
+// ---------- check-ins rail ----------
+const railDays=ds=>ds.filter(x=>x.st==='done'||x.st==='blip'||x.st==='today');
+function railCard(x,g,on){
+  const lab=`Day ${x.i+1}${x.comeback?' · Back':''}${x.st==='today'?' · Today':''}`;
+  if(x.st==='done')return`<button class="rc${x.comeback?' cb':''}${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, kept"><span class="lab">${lab}</span>${x.c.video_path?`<div class="vbox" data-path="${esc(x.c.video_path)}"><p class="small">Loading…</p></div>`:`<span class="mid">${esc(x.c.note||'Kept')}</span>`}</button>`;
+  if(x.st==='blip')return`<button class="rc blip${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, blip"><span class="lab">${lab}</span><span class="mid">Blip. No check-in.</span></button>`;
+  return`<button class="rc wait${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, today"><span class="lab" style="text-shadow:none">${lab}</span><span class="mid">Not checked in yet.</span></button>`;
+}
+function railDetail(x,g){
+  if(!x)return'';
+  const when=`<div class="gtop"><h3 style="font-size:15px">Day ${x.i+1} · ${parse(x.d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</h3>${x.c?`<span>${new Date(x.c.created_at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span>`:''}</div>`;
+  const m=milestone(x.i,g);
+  if(x.c)return`<div class="card" style="margin-top:14px">${m?`<p class="mile">${esc(m)}</p>`:''}${when}${x.c.note?`<p style="margin:10px 0 0;font-size:15px">${esc(x.c.note)}</p>`:''}${seenBlock(x.c,x.i,g)}</div>`;
+  return`<div class="card" style="margin-top:14px">${when}<p class="mute" style="margin:8px 0 0">${x.st==='blip'?'Blip. No check-in.':'Not checked in yet.'}</p></div>`;
+}
+function rail(g,ds){
+  const rd=railDays(ds);if(!rd.length)return'';
+  if(!sel||!rd.some(x=>x.d===sel)){const last=[...rd].reverse().find(x=>x.st==='done');sel=(last||rd[rd.length-1]).d}
+  const cur=rd.find(x=>x.d===sel);
+  return`<section style="margin-top:30px"><div class="mhead"><h2 style="font-size:15px">Check-ins</h2><div style="display:flex;gap:8px"><button class="nav" id="railPrev" aria-label="Previous day">‹</button><button class="nav" id="railNext" aria-label="Next day">›</button></div></div>
+  <div class="rail" id="rail">${rd.map(x=>railCard(x,g,x.d===sel)).join('')}</div>
+  <div class="ticks" id="ticks" aria-hidden="true">${rd.map(x=>`<i class="${x.st==='blip'?'b':x.st==='today'?'t':''}${x.d===sel?' on':''}"></i>`).join('')}</div>
+  <div id="rdet">${railDetail(cur,g)}</div></section>`;
+}
+let railTimer=0;
+function railScrollTo(d,smooth){const r=$('#rail'),c=r&&r.querySelector(`[data-rd="${d}"]`);if(!c)return;r.scrollTo({left:c.offsetLeft-(r.clientWidth-c.offsetWidth)/2,behavior:smooth?'smooth':'auto'})}
+function railSelect(d){
+  const g=goalsList.find(x=>x.id===gid);if(!g)return;const rd=railDays(days(g)),x=rd.find(y=>y.d===d);if(!x)return;
+  if(sel!==d){sel=d;$('#rdet').innerHTML=railDetail(x,g)}
+  document.querySelectorAll('.rc').forEach(c=>{const on=c.dataset.rd===d;c.classList.toggle('on',on);if(!on)c.querySelector('video')?.pause()});
+  document.querySelectorAll('#ticks i').forEach((t,i)=>t.classList.toggle('on',rd[i]&&rd[i].d===d));
+  document.querySelectorAll('.d.sel').forEach(c=>c.classList.remove('sel'));document.querySelector(`.d[data-d="${d}"]`)?.classList.add('sel');
+  hydrate(x.i);
+}
+function railWire(){
+  const r=$('#rail');if(!r)return;railScrollTo(sel,false);hydrate(+(r.querySelector('.rc.on')?.dataset.i||0));
+  r.addEventListener('scroll',()=>{clearTimeout(railTimer);railTimer=setTimeout(()=>{const mid=r.scrollLeft+r.clientWidth/2;let best=null,bd=1e9;
+    for(const c of r.querySelectorAll('.rc')){const dd=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(dd<bd){bd=dd;best=c}}if(best)railSelect(best.dataset.rd)},90)},{passive:true});
 }
 function goalView(){
   const g=goalsList.find(x=>x.id===gid);if(!g){view='home';return homeView()}
   const ds=days(g);
-  return action(g,ds)+calendar(g,ds)+((g.why||g.slip||mine())?`<section class="card"><h2>The vow</h2>${g.why?`<p>${esc(g.why)}</p>`:''}${g.slip?`<p class="mute">When I slip: ${esc(g.slip)}</p>`:''}
-  <p class="mute small">Length: ${g.days} ${g.days===1?'day':'days'} · ${nice(g.start)} – ${nice(endD(g))}</p>
-  ${mine()&&!over(g)?`<div class="row"><button class="btn alt" id="vowEdit">Edit</button><button class="btn alt" id="lenEdit">Change length</button><button class="btn alt" id="end">End early</button></div><div id="vowAsk"></div><div id="lenAsk"></div><div id="endAsk"></div>`:''}</section>`:'');
+  return action(g,ds)+calendar(g,ds)+rail(g,ds)+((g.why||g.slip||mine())?`<section class="vowtxt" style="margin-top:30px;padding-top:16px;border-top:1px solid var(--ink)"><h2 style="font-size:15px">The vow</h2>${g.why?`<p>${esc(g.why)}</p>`:''}${g.slip?`<p class="mute">When I slip: ${esc(g.slip)}</p>`:''}
+  <p class="small mute">Length: ${g.days} ${g.days===1?'day':'days'} · ${nice(g.start)} – ${nice(endD(g))}</p>
+  ${mine()&&!over(g)?`<div class="vowlinks"><button class="link" id="vowEdit">Edit</button><button class="link" id="lenEdit">Change length</button><button class="link" id="end" style="color:var(--mute)">End early</button></div><div id="vowAsk"></div><div id="lenAsk"></div><div id="endAsk"></div>`:''}</section>`:'');
 }
 function render(){
   head();const m=$('#main');
   if(!me){m.innerHTML=signInView();return}
   if(!mine()&&['new','crew'].includes(view))view='home';
   m.innerHTML=view==='goal'?goalView():view==='new'?newView():view==='crew'?crewView():homeView();
-  tick(true);hydrate();
+  tick(true);if(view==='goal')railWire();hydrate(-99);
 }
 function openGoal(id){const g=goalsList.find(x=>x.id===id);if(!g)return;view='goal';gid=id;sel=null;draft={note:'',worked:'',didnt:''};
   const t=new Date(),s=parse(g.start),e=parse(endD(g)),r=t<s?s:t>e?e:t;cal={y:r.getFullYear(),m:r.getMonth()};render();scrollTo(0,0)}
@@ -336,40 +419,62 @@ setInterval(()=>{if(me)tick(false)},30e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&$('#rec').style.display!=='flex')refresh()});
 
 // ---------- recorder ----------
-let stream=null,recorder=null,chunks=[],blob=null,mime='',timer=null;
+// The camera feeds a canvas; we record the canvas. That lets you flip cameras mid-clip.
+let camStream=null,audioTrack=null,recorder=null,chunks=[],blob=null,mime='',timer=null,raf=0,mode='video',facing='environment',recState='live';
 const pickMime=()=>['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+const canFlipMidClip=()=>!!HTMLCanvasElement.prototype.captureStream;
 function recBar(state){
-  const b=$('#rbar');
-  b.innerHTML=state==='live'?'<button class="btn alt" id="rCancel" style="color:#fff;border-color:#555">Cancel</button><button class="btn alt" id="rFlip" style="color:#fff;border-color:#555" aria-label="Switch camera">⟲ Flip</button><button class="btn" id="rStart">● Record</button>'
-    :state==='rec'?'<button class="btn" id="rStop">■ Stop</button>'
-    :'<button class="btn alt" id="rRetake" style="color:#fff;border-color:#555">Retake</button><button class="btn" id="rUse">Use this</button>';
+  recState=state;const b=$('#rbar');
+  const flip=`<button class="flip" id="rFlip" aria-label="Switch camera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F2F0EC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 4v4h-4"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 20v-4h4"/></svg></button>`;
+  b.innerHTML=state==='live'?`<span></span><button class="shut${mode==='photo'?' photo':''}" id="rStart" aria-label="${mode==='video'?'Start recording':'Take photo'}"><i></i></button>${flip}`
+    :state==='rec'?`<span></span><button class="shut stop" id="rStop" aria-label="Stop recording"><i></i></button>${canFlipMidClip()?flip:'<span></span>'}`
+    :`<div class="review"><button class="btn alt" id="rRetake">Retake</button><button class="btn" id="rUse">Use this</button></div>`;
+  $('#rmode').style.visibility=state==='live'?'visible':'hidden';
+  $('#mVideo').classList.toggle('on',mode==='video');$('#mPhoto').classList.toggle('on',mode==='photo');
+  const review=state==='review';$('#rc').hidden=review;$('#rv').hidden=!(review&&mode==='video');$('#ri').hidden=!(review&&mode==='photo');
 }
-let facing='environment';
-const liveCls=()=>facing==='user'?'live':'';
+function draw(){
+  const v=$('#rsrc'),c=$('#rc'),x=c.getContext('2d');
+  if(v.videoWidth){const vw=v.videoWidth,vh=v.videoHeight,s=Math.max(c.width/vw,c.height/vh),w=vw*s,h=vh*s;
+    x.save();if(facing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,(c.width-w)/2,(c.height-h)/2,w,h);x.restore()}
+  raf=requestAnimationFrame(draw);
+}
 async function startCam(){
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:720}},audio:true})}catch{stream=null;return false}
-  const v=$('#rv');v.removeAttribute('src');v.srcObject=stream;v.muted=true;v.controls=false;v.className=liveCls();v.play().catch(()=>{});
+  let s;try{s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:1280}},audio:!audioTrack})}catch{return false}
+  if(!audioTrack){audioTrack=s.getAudioTracks()[0]||null}
+  if(camStream)camStream.getVideoTracks().forEach(t=>t.stop());
+  camStream=new MediaStream(s.getVideoTracks());
+  const v=$('#rsrc');v.srcObject=camStream;v.play().catch(()=>{});
   return true;
 }
 async function openRec(){
-  mime=pickMime();if(!mime||!navigator.mediaDevices)return toast('This browser can’t record video. Try Chrome or Safari.');
-  facing='environment';
+  if(!navigator.mediaDevices)return toast('This browser can’t use the camera. Try Chrome or Safari.');
+  mime=pickMime();facing='environment';mode=mime?'video':'photo';
   if(!await startCam())return toast('Camera blocked. Allow camera and mic for this site.');
-  $('#rec').style.display='flex';recBar('live');
+  const g=goalsList.find(x=>x.id===gid);
+  $('#rtop').innerHTML=`<div><small>${g?`Day ${dayNo(g)} of ${g.days}`:''}</small><b>${esc(g?g.title:'Check in')}</b></div><button id="rCancel">Cancel</button>`;
+  cancelAnimationFrame(raf);draw();$('#rec').style.display='flex';recBar('live');
 }
-function closeRec(){clearInterval(timer);if(recorder&&recorder.state!=='inactive')recorder.stop();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;blob=null;const v=$('#rv');v.pause();v.srcObject=null;v.removeAttribute('src');$('#rec').style.display='none';$('#rtime').style.display='none'}
+function closeRec(){
+  clearInterval(timer);cancelAnimationFrame(raf);
+  if(recorder&&recorder.state!=='inactive'){recorder.onstop=null;recorder.stop()}
+  if(camStream)camStream.getTracks().forEach(t=>t.stop());if(audioTrack)audioTrack.stop();camStream=null;audioTrack=null;blob=null;
+  const v=$('#rv');v.pause();v.removeAttribute('src');$('#rsrc').srcObject=null;$('#rec').style.display='none';$('#rtime').style.display='none';
+}
 function startRec(){
-  chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1_200_000});
+  if(mode==='photo'){$('#rc').toBlob(b=>{if(!b)return toast('Couldn’t take the photo.');blob=b;const i=$('#ri');i.src=URL.createObjectURL(b);recBar('review')},'image/jpeg',0.85);return}
+  const tracks=canFlipMidClip()?$('#rc').captureStream(30).getVideoTracks():camStream.getVideoTracks();
+  const rs=new MediaStream([...tracks,...(audioTrack?[audioTrack]:[])]);
+  chunks=[];recorder=new MediaRecorder(rs,{mimeType:mime,videoBitsPerSecond:1_500_000});
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>{blob=new Blob(chunks,{type:mime.split(';')[0]});const v=$('#rv');v.srcObject=null;v.src=URL.createObjectURL(blob);v.muted=false;v.controls=true;v.className='';v.play().catch(()=>{});recBar('review');$('#rtime').style.display='none'};
+  recorder.onstop=()=>{blob=new Blob(chunks,{type:mime.split(';')[0]});const v=$('#rv');v.src=URL.createObjectURL(blob);v.muted=false;v.controls=true;recBar('review');v.play().catch(()=>{});$('#rtime').style.display='none'};
   recorder.start(500);recBar('rec');let left=30;const rt=$('#rtime');rt.style.display='block';rt.textContent='0:30';
   timer=setInterval(()=>{left--;rt.textContent=`0:${String(left).padStart(2,'0')}`;if(left<=0){clearInterval(timer);recorder.stop()}},1000);
 }
 async function useRec(){
   const g=goalsList.find(x=>x.id===gid);if(!g||!blob)return;
   if(pastDeadline(g)){closeRec();return toast('Deadline passed. Today is a blip.')}
-  const day=today(),ext=mime.includes('mp4')?'mp4':'webm',path=`${me.id}/${g.id}/${day}-${Date.now()}.${ext}`;
+  const day=today(),ext=blob.type==='image/jpeg'?'jpg':blob.type.includes('mp4')?'mp4':'webm',path=`${me.id}/${g.id}/${day}-${Date.now()}.${ext}`;
   busy(true);
   const up=await sb.storage.from('checkins').upload(path,blob,{contentType:blob.type});
   if(up.error){busy(false);return toast('Upload failed: '+up.error.message)}
@@ -385,10 +490,12 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.id;
   if(b.classList.contains('goal'))return openGoal(b.dataset.g);
   if(b.classList.contains('person')){viewing=b.dataset.p;view='home';await refresh();return scrollTo(0,0)}
-  if(b.classList.contains('d')&&b.dataset.d){sel=sel===b.dataset.d?null:b.dataset.d;return render()}
-  if(b.dataset.react){const ci=b.dataset.ci,k=b.dataset.react,had=(reacts[ci]||[]).find(r=>r.kind===k&&r.author===me.id);b.disabled=true;
-    const r=had?await sb.from('reactions').delete().eq('id',had.id):await sb.from('reactions').insert({checkin_id:ci,kind:k});
-    if(r.error)toast(r.error.message);return refresh()}
+  if(b.classList.contains('d')&&b.dataset.d){const d=b.dataset.d;if(!document.querySelector(`.rc[data-rd="${d}"]`))return;railSelect(d);railScrollTo(d,true);$('#rail').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(b.classList.contains('rc')){railScrollTo(b.dataset.rd,true);return railSelect(b.dataset.rd)}
+  if(id==='railPrev'||id==='railNext'){const cs=[...document.querySelectorAll('.rc')],i=cs.findIndex(c=>c.dataset.rd===sel),n=cs[Math.min(cs.length-1,Math.max(0,i+(id==='railNext'?1:-1)))];if(n){railScrollTo(n.dataset.rd,true);railSelect(n.dataset.rd)}return}
+  if(b.dataset.seen){const ci=b.dataset.seen,mineR=(reacts[ci]||[]).filter(r=>r.kind!=='comment'&&r.author===me.id);b.disabled=true;
+    const r=mineR.length?await sb.from('reactions').delete().in('id',mineR.map(x=>x.id)):await sb.from('reactions').insert({checkin_id:ci,kind:'seen'});
+    if(r.error)toast(r.error.message.includes('kind')?'Seen needs the latest database update (005).':r.error.message);return refresh()}
   if(b.dataset.comment){const ci=b.dataset.comment,inp=document.getElementById('cm-'+ci),txt=(inp?.value||'').trim();if(!txt)return;b.disabled=true;
     const r=await sb.from('reactions').insert({checkin_id:ci,kind:'comment',comment:txt});if(r.error){b.disabled=false;return toast(r.error.message)}return refresh()}
   if(b.dataset.delc){await sb.from('reactions').delete().eq('id',b.dataset.delc);return refresh()}
@@ -412,7 +519,7 @@ document.addEventListener('click',async e=>{
   if(id==='out'){await sb.auth.signOut();location.reload()}
   if(id==='nameEdit'){editName=true;render();$('#nameIn').focus()}
   if(id==='nameOk'){const n=$('#nameIn').value.trim();const r=await sb.from('profiles').upsert({id:me.id,name:n,email:(me.email||'').toLowerCase()});if(r.error)return toast(r.error.message);myName=n;editName=false;refresh()}
-  if(id==='prev'||id==='next'){const d=new Date(cal.y,cal.m+(id==='next'?1:-1),1);cal={y:d.getFullYear(),m:d.getMonth()};sel=null;render()}
+  if(id==='prev'||id==='next'){const d=new Date(cal.y,cal.m+(id==='next'?1:-1),1);cal={y:d.getFullYear(),m:d.getMonth()};render()}
   if(id==='crewAdd'){const em=$('#crewIn').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em))return toast('That doesn’t look like an email.');
     const r=await sb.from('crew').insert({owner:me.id,member_email:em});if(r.error&&!String(r.error.message).includes('duplicate'))return toast(r.error.message);await loadSocial();render();toast('Added. Send them the invite.')}
   if(id==='share'){const txt=`I'm holding myself to some goals on Vow and want you in my crew. Open ${location.origin+location.pathname} on your phone and sign in with this email address to see how I'm going. Pull me up if I blip.`;
@@ -425,24 +532,26 @@ document.addEventListener('click',async e=>{
     b.disabled=false;if(r.error)return toast(r.error.message);await refresh();openGoal(r.data.id)}
   if(id==='recOpen')openRec();
   if(id==='rCancel')closeRec();
-  if(id==='rFlip'){facing=facing==='environment'?'user':'environment';b.disabled=true;if(!await startCam()){facing=facing==='environment'?'user':'environment';await startCam();toast('Couldn’t switch camera.')}b.disabled=false}
+  if(id==='rFlip'){const was=facing;facing=was==='environment'?'user':'environment';b.disabled=true;if(!await startCam()){facing=was;toast('Couldn’t switch camera.')}b.disabled=false}
+  if(id==='mVideo'||id==='mPhoto'){if(id==='mVideo'&&!mime)return toast('This browser can only take photos.');mode=id==='mVideo'?'video':'photo';recBar('live')}
   if(id==='rStart')startRec();
   if(id==='rStop'){clearInterval(timer);recorder.stop()}
-  if(id==='rRetake'){const v=$('#rv');v.pause();v.removeAttribute('src');v.srcObject=stream;v.muted=true;v.controls=false;v.className=liveCls();v.play().catch(()=>{});blob=null;recBar('live')}
+  if(id==='rRetake'){const v=$('#rv');v.pause();v.removeAttribute('src');blob=null;recBar('live')}
   if(id==='rUse')useRec();
   if(id==='end')$('#endAsk').innerHTML=`<div class="banner blipnote" style="margin-top:14px">End now and debrief? Remaining days won’t count.<div class="row"><button class="btn" id="endYes">End and debrief</button><button class="btn alt" id="endNo">Keep going</button></div></div>`;
   if(id==='endNo')$('#endAsk').innerHTML='';
   if(id==='vowEdit'){const g=goalsList.find(x=>x.id===gid);
-    $('#vowAsk').innerHTML=`<div class="banner" style="margin-top:14px"><label class="field" style="margin-top:0"><span>Why it matters</span><textarea id="whyNew" maxlength="600">${esc(g.why)}</textarea></label>
+    $('#vowAsk').innerHTML=`<div class="banner" style="margin-top:14px"><label class="field" style="margin-top:0"><span>The vow</span><input type="text" id="titleNew" maxlength="120" value="${esc(g.title)}"></label><label class="field"><span>Why it matters</span><textarea id="whyNew" maxlength="600">${esc(g.why)}</textarea></label>
     <label class="field"><span>When I slip, I will…</span><textarea id="slipNew" maxlength="600">${esc(g.slip)}</textarea></label>
     <div class="row"><button class="btn" id="vowSave">Save</button><button class="btn alt" id="vowCancel">Cancel</button></div></div>`}
   if(id==='vowCancel')$('#vowAsk').innerHTML='';
   if(id==='vowSave'){const g=goalsList.find(x=>x.id===gid);b.disabled=true;
-    const r=await sb.from('goals').update({why:$('#whyNew').value.trim(),slip:$('#slipNew').value.trim()}).eq('id',g.id);b.disabled=false;
+    const title=$('#titleNew').value.trim();if(!title){b.disabled=false;return toast('The vow needs a name.')}
+    const r=await sb.from('goals').update({title,why:$('#whyNew').value.trim(),slip:$('#slipNew').value.trim()}).eq('id',g.id);b.disabled=false;
     if(r.error)return toast('Couldn’t save: '+r.error.message);toast('Vow updated.');refresh()}
   if(id==='lenEdit'){const g=goalsList.find(x=>x.id===gid),min=dayNo(g);
     $('#lenAsk').innerHTML=`<div class="banner" style="margin-top:14px">New length in days (${min}–365). You’re on day ${min}, so it can’t be shorter than that.
-    <div class="row"><input type="number" id="lenNew" min="${min}" max="365" value="${g.days}" inputmode="numeric" style="font:16px Archivo,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><button class="btn" id="lenSave">Save</button></div></div>`}
+    <div class="row"><input type="number" id="lenNew" min="${min}" max="365" value="${g.days}" inputmode="numeric" style="font:16px Inter,sans-serif;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><button class="btn" id="lenSave">Save</button></div></div>`}
   if(id==='lenSave'){const g=goalsList.find(x=>x.id===gid),n=+$('#lenNew').value,min=dayNo(g);
     if(!Number.isInteger(n)||n<min||n>365)return toast(`Pick a whole number from ${min} to 365.`);
     if(n===g.days){$('#lenAsk').innerHTML='';return}
@@ -469,7 +578,23 @@ async function boot(session){
   myName=p.data?.name||'';
   await refresh();
 }
-sb.auth.getSession().then(({data})=>boot(data.session));
+// If start-up takes too long, show Retry instead of an endless "Loading…"
+let booted=false;
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+function stuck(){
+  if(booted)return;
+  $('#head').querySelector('p')&&($('#head').querySelector('p').textContent='Having trouble connecting.');
+  $('#main').innerHTML=`<div class="card"><h2>Vow is taking too long to load.</h2><p class="mute">Check your connection. If it keeps happening, sign out and back in.</p>
+  <div class="row"><button class="btn" id="retry">Retry</button><button class="btn alt" id="resetSess">Sign out &amp; retry</button></div></div>`;
+}
+document.addEventListener('click',e=>{const id=e.target.closest('button')?.id;
+  if(id==='retry')location.reload();
+  if(id==='resetSess'){try{for(const k of Object.keys(localStorage))if(k.startsWith('sb-'))localStorage.removeItem(k)}catch{}location.reload()}});
+const watchdog=setTimeout(stuck,12000);
+withTimeout(sb.auth.getSession(),10000)
+  .then(({data})=>boot(data.session))
+  .then(()=>{booted=true;clearTimeout(watchdog)})
+  .catch(()=>{clearTimeout(watchdog);stuck()});
 sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'&&(!me||me.id!==session?.user?.id))boot(session);if(ev==='SIGNED_OUT'){me=null;render()}});
 }
 </script>
