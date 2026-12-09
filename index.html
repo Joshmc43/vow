@@ -82,7 +82,7 @@ video{width:100%;max-height:60vh;background:#000;margin-top:12px;display:block}
 .d.sel{outline:2px solid var(--acc);outline-offset:2px}
 .key{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--mute)}
 .key i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
-.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc(50% - 120px) 10px;margin:14px -24px 0;scrollbar-width:none}
+.rail{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc(50% - 96px) 10px;margin:14px -24px 0;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rc{flex:0 0 240px;height:320px;scroll-snap-align:center;position:relative;background:#1A1A19;color:var(--bg);opacity:.45;transform:scale(.92);transition:opacity .2s,transform .2s;overflow:hidden;cursor:pointer;border:0;padding:0;font:inherit;text-align:left}
 .rc.on{opacity:1;transform:none}
@@ -237,7 +237,7 @@ async function hydrate(near){
 const MILES={1:'Day 1 · First check-in',7:'One week',14:'Two weeks',30:'30 days',50:'50 days',60:'60 days',90:'90 days',100:'100 days',180:'180 days',365:'One year'};
 function milestone(i,g){const n=i+1;if(n===g.days&&n>1)return'Final day';return MILES[n]||''}
 // Any non-comment reaction counts as "seen" (older emoji reactions included)
-const seenBy=c=>{const list=(reacts[c.id]||[]).filter(r=>r.kind!=='comment');const ids=[...new Set(list.map(r=>r.author))];return ids.map(id=>{const r=list.find(x=>x.author===id);return{id,name:id===me.id?'You':(r.author_name||'A mate')}})};
+const seenBy=c=>{const list=(reacts[c.id]||[]).filter(r=>r.kind!=='comment'||r.author!==me.id&&r.owner!==r.author);const ids=[...new Set(list.map(r=>r.author))];return ids.map(id=>{const r=list.find(x=>x.author===id);return{id,name:id===me.id?'You':(r.author_name||'A mate')}})};
 function seenBlock(c,i,g){
   if(!c||!c.id)return'';
   const who=seenBy(c),onMe=who.some(w=>w.id===me.id),coms=(reacts[c.id]||[]).filter(r=>r.kind==='comment');
