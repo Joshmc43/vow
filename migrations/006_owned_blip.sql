@@ -1,4 +1,4 @@
--- 006: let a man own a blip on the day (honest blip with a note)
+-- 006: let a man own a miss on the day (shown in the app as "Miss")
 -- An owned blip is a check-in row with blip = true. It counts as a blip, not a kept day.
 
 alter table public.checkins add column if not exists blip boolean not null default false;
@@ -13,7 +13,7 @@ begin
   if g.closed or g.ending then raise exception 'This vow is finished'; end if;
   loc := now() at time zone g.tz;
   if new.day <> loc::date then raise exception 'You can only check in for today'; end if;
-  if not new.blip and loc::time > g.deadline then raise exception 'Deadline passed. Today is a blip.'; end if;
+  if not new.blip and loc::time > g.deadline then raise exception 'Deadline passed. Today is a miss.'; end if;
   if new.day < g.start_day or new.day > g.start_day + g.days - 1 then raise exception 'Outside this vow''s dates'; end if;
   new.owner := auth.uid(); new.created_at := now();
   return new;
