@@ -173,7 +173,7 @@ const sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,aut
 
 let reacts={};
 let me=null,myName='',viewing=null,person={name:''},goalsList=[],following=[],myCrew=[];
-let blipAsk=false,view='home',gid=null,sel=null,cal=null,draft={note:'',worked:'',didnt:'',blipnote:''},urls={},lastKey='',editName=false;
+let blipAsk=false,recMiss=false,view='home',gid=null,sel=null,cal=null,draft={note:'',worked:'',didnt:'',blipnote:''},urls={},lastKey='',editName=false;
 const mine=()=>me&&viewing===me.id;
 
 // ---------- data ----------
@@ -378,7 +378,7 @@ function action(g,ds){
   <div class="row"><button class="btn" id="recOpen" style="flex-basis:100%">Check in now</button></div>
   ${blipAsk?`<div class="banner blipnote" style="margin-top:16px;padding-left:14px"><b>Own the miss.</b> Your crew sees it today, and tomorrow’s check-in is your comeback.
     <label class="field"><span>What happened? (optional)</span><textarea id="blipnote" maxlength="600">${esc(draft.blipnote)}</textarea></label>
-    <div class="row"><button class="btn" id="blipYes">Log miss</button><button class="btn alt" id="blipNo">Cancel</button></div></div>`
+    <div class="row"><button class="btn" id="blipRec" style="flex-basis:100%">Record video or photo</button><button class="btn alt" id="blipYes">Log without video</button><button class="btn alt" id="blipNo">Cancel</button></div></div>`
   :`<div class="row" style="justify-content:center"><button class="link" id="blipOpen" style="color:var(--blip);min-height:44px">I missed today</button></div>`}</section>`;
 }
 function calendar(g,ds){
@@ -400,7 +400,7 @@ const railDays=ds=>ds.filter(x=>x.st==='done'||x.st==='blip'||x.st==='today');
 function railCard(x,g,on){
   const lab=`Day ${x.i+1}${x.comeback?' · Back':''}${x.st==='today'?' · Today':''}`;
   if(x.st==='done')return`<button class="rc${x.comeback?' cb':''}${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, kept"><span class="lab">${lab}</span>${x.c.video_path?`<div class="vbox" data-path="${esc(x.c.video_path)}"><p class="small">Loading…</p></div>`:`<span class="mid">${esc(x.c.note||'Kept')}</span>`}</button>`;
-  if(x.st==='blip')return`<button class="rc blip${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, missed"><span class="lab">${lab}</span><span class="mid">${x.c?esc(x.c.note||'Missed. Owned it.'):'Missed. No check-in.'}</span></button>`;
+  if(x.st==='blip')return`<button class="rc blip${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, missed"><span class="lab">${lab}${x.c?' · Missed':''}</span>${x.c&&x.c.video_path?`<div class="vbox" data-path="${esc(x.c.video_path)}"><p class="small">Loading…</p></div>`:`<span class="mid">${x.c?esc(x.c.note||'Missed. Owned it.'):'Missed. No check-in.'}</span>`}</button>`;
   return`<button class="rc wait${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, today"><span class="lab" style="text-shadow:none">${lab}</span><span class="mid">Not checked in yet.</span></button>`;
 }
 function railDetail(x,g){
@@ -498,12 +498,13 @@ async function startCam(){
   const v=$('#rsrc');v.srcObject=camStream;v.play().catch(()=>{});
   return true;
 }
-async function openRec(){
+async function openRec(miss=false){
+  recMiss=miss;
   if(!navigator.mediaDevices)return toast('This browser can’t use the camera. Try Chrome or Safari.');
-  mime=pickMime();facing='environment';mode=mime?'video':'photo';
+  mime=pickMime();facing=miss?'user':'environment';mode=mime?'video':'photo';
   if(!await startCam())return toast('Camera blocked. Allow camera and mic for this site.');
   const g=goalsList.find(x=>x.id===gid);
-  $('#rtop').innerHTML=`<div><small>${g?`Day ${dayNo(g)} of ${g.days}`:''}</small><b>${esc(g?g.title:'Check in')}</b></div><button id="rCancel">Cancel</button>`;
+  $('#rtop').innerHTML=`<div><small>${recMiss?'Own the miss':g?`Day ${dayNo(g)} of ${g.days}`:''}</small><b>${esc(g?g.title:'Check in')}</b></div><button id="rCancel">Cancel</button>`;
   cancelAnimationFrame(raf);draw();$('#rec').style.display='flex';recBar('live');
 }
 function closeRec(){
@@ -524,14 +525,14 @@ function startRec(){
 }
 async function useRec(){
   const g=goalsList.find(x=>x.id===gid);if(!g||!blob)return;
-  if(pastDeadline(g)){closeRec();return toast('Deadline passed. Today is a miss.')}
+  if(!recMiss&&pastDeadline(g)){closeRec();return toast('Deadline passed. Today is a miss.')}
   const day=today(),ext=blob.type==='image/jpeg'?'jpg':blob.type.includes('mp4')?'mp4':'webm',path=`${me.id}/${g.id}/${day}-${Date.now()}.${ext}`;
   busy(true);
   const up=await sb.storage.from('checkins').upload(path,blob,{contentType:blob.type});
   if(up.error){busy(false);return toast('Upload failed: '+up.error.message)}
-  const ins=await sb.from('checkins').insert({goal_id:g.id,day,note:draft.note.trim(),video_path:path});
+  const ins=await sb.from('checkins').insert(recMiss?{goal_id:g.id,day,note:draft.blipnote.trim(),video_path:path,blip:true}:{goal_id:g.id,day,note:draft.note.trim(),video_path:path});
   if(ins.error){await sb.storage.from('checkins').remove([path]);busy(false);closeRec();return toast(ins.error.code==='23505'?'Already checked in today.':ins.error.message)}
-  draft.note='';busy(false);closeRec();toast('Checked in. Word kept.');refresh();
+  if(recMiss){draft.blipnote='';blipAsk=false;sel=day;busy(false);closeRec();toast('Miss owned. Tomorrow is your comeback.')}else{draft.note='';busy(false);closeRec();toast('Checked in. Word kept.')}refresh();
 }
 
 // ---------- events ----------
@@ -584,6 +585,7 @@ document.addEventListener('click',async e=>{
     const r=await sb.from('goals').insert({title,why:$('#why').value.trim(),slip:$('#slip').value.trim(),days:len,deadline:$('#dl').value||'21:00',tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Perth',start_day:today()}).select('id').single();
     b.disabled=false;if(r.error)return toast(r.error.message);await refresh();openGoal(r.data.id)}
   if(id==='recOpen')openRec();
+  if(id==='blipRec')openRec(true);
   if(id==='blipOpen'){blipAsk=true;render();setTimeout(()=>{const t=$('#blipnote');if(t)t.focus()},50)}
   if(id==='blipNo'){blipAsk=false;render()}
   if(id==='blipYes'){const g=goalsList.find(x=>x.id===gid);if(!g)return;e.target.disabled=true;
