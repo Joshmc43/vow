@@ -173,7 +173,7 @@ const sb=window.supabase.createClient(C.url,C.key,{auth:{persistSession:true,aut
 
 let reacts={};
 let me=null,myName='',viewing=null,person={name:''},goalsList=[],following=[],myCrew=[];
-let view='home',gid=null,sel=null,cal=null,draft={note:'',worked:'',didnt:''},urls={},lastKey='',editName=false;
+let blipAsk=false,view='home',gid=null,sel=null,cal=null,draft={note:'',worked:'',didnt:'',blipnote:''},urls={},lastKey='',editName=false;
 const mine=()=>me&&viewing===me.id;
 
 // ---------- data ----------
@@ -181,7 +181,7 @@ async function loadPerson(uid){
   const [p,g,c,rx]=await Promise.all([
     sb.from('profiles').select('name').eq('id',uid).maybeSingle(),
     sb.from('goals').select('*').eq('owner',uid).order('created_at'),
-    sb.from('checkins').select('id,goal_id,day,note,video_path,created_at').eq('owner',uid),
+    sb.from('checkins').select('*').eq('owner',uid),
     sb.from('reactions').select('id,checkin_id,author,author_name,kind,comment,created_at').eq('owner',uid).order('created_at')]);
   reacts={};for(const r of rx.data||[])(reacts[r.checkin_id]??=[]).push(r);
   if(g.error)throw g.error;
@@ -206,7 +206,7 @@ function days(g){
   const t=today(),out=[];
   for(let i=0;i<g.days;i++){
     const d=addD(g.start,i),c=g.checkins[d];let st;
-    if(c)st='done';else if(d<t)st='blip';else if(d===t)st=(pastDeadline(g)||g.closed||g.ending)?'blip':'today';else st=g.closed?'none':'future';
+    if(c)st=c.blip?'blip':'done';else if(d<t)st='blip';else if(d===t)st=(pastDeadline(g)||g.closed||g.ending)?'blip':'today';else st=g.closed?'none':'future';
     out.push({d,i,st,c});
   }
   out.forEach((x,i)=>{x.comeback=x.st==='done'&&i>0&&out[i-1].st==='blip'});
@@ -369,12 +369,17 @@ function action(g,ds){
     <div class="row"><button class="btn" id="close">Close vow</button></div><p class="small mute">Closing deletes this vow’s check-in videos. The record stays.</p></section>`}
   const t=ds.find(x=>x.d===today());if(!t)return'';const prev=ds[t.i-1],cb=prev&&prev.st==='blip';
   if(t.st==='done')return`<section class="card"><h2>${mine()?'Kept today.':'Checked in today.'}</h2><p class="small mute" style="margin:0">${mine()?`Next check-in due tomorrow by ${t12(g.deadline)}.`:'See it in the check-ins below.'}</p></section>`;
+  if(t.st==='blip'&&t.c)return`<section class="card"><div class="banner blipnote" style="margin:0;padding-left:14px"><b>${mine()?'Blip owned.':'Blipped today and owned it.'}</b> ${mine()?`Tomorrow’s check-in is your comeback.<br>Your plan: ${esc(g.slip||'get back up')}`:'Tomorrow is his comeback. A message helps.'}</div></section>`;
   if(t.st==='blip')return`<section class="card"><div class="banner blipnote" style="margin:0;padding-left:14px"><b>${mine()?'Today is a blip.':'Blip today.'}</b> ${mine()?`Tomorrow’s check-in is your comeback.<br>Your plan: ${esc(g.slip||'get back up')}`:'No check-in before the deadline. Send him a message.'}</div></section>`;
   if(!mine())return`<section class="card">${cb?'<div class="banner blipnote"><b>Blipped yesterday.</b> Today is the comeback. A message helps.</div>':''}<h2>Not checked in yet.</h2><p class="due" id="due" style="margin-bottom:0"></p></section>`;
   return`<section class="card">${cb?`<div class="banner"><b>Yesterday was a blip.</b> Today’s check-in is your comeback.<br>Your plan: ${esc(g.slip||'get back up')}</div>`:''}
   <h2>Check in</h2><p class="due" id="due"></p>
   <label class="field" style="margin-top:0"><span>How are you going? (optional)</span><textarea id="note" maxlength="600">${esc(draft.note)}</textarea></label>
-  <div class="row"><button class="btn" id="recOpen" style="flex-basis:100%">Check in now</button></div></section>`;
+  <div class="row"><button class="btn" id="recOpen" style="flex-basis:100%">Check in now</button></div>
+  ${blipAsk?`<div class="banner blipnote" style="margin-top:16px;padding-left:14px"><b>Own the blip.</b> Your crew sees it today, and tomorrow’s check-in is your comeback.
+    <label class="field"><span>What happened? (optional)</span><textarea id="blipnote" maxlength="600">${esc(draft.blipnote)}</textarea></label>
+    <div class="row"><button class="btn" id="blipYes">Log blip</button><button class="btn alt" id="blipNo">Cancel</button></div></div>`
+  :`<div class="row" style="justify-content:center"><button class="link" id="blipOpen" style="color:var(--blip);min-height:44px">I blipped today</button></div>`}</section>`;
 }
 function calendar(g,ds){
   const map=Object.fromEntries(ds.map(x=>[x.d,x]));
@@ -395,14 +400,14 @@ const railDays=ds=>ds.filter(x=>x.st==='done'||x.st==='blip'||x.st==='today');
 function railCard(x,g,on){
   const lab=`Day ${x.i+1}${x.comeback?' · Back':''}${x.st==='today'?' · Today':''}`;
   if(x.st==='done')return`<button class="rc${x.comeback?' cb':''}${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, kept"><span class="lab">${lab}</span>${x.c.video_path?`<div class="vbox" data-path="${esc(x.c.video_path)}"><p class="small">Loading…</p></div>`:`<span class="mid">${esc(x.c.note||'Kept')}</span>`}</button>`;
-  if(x.st==='blip')return`<button class="rc blip${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, blip"><span class="lab">${lab}</span><span class="mid">Blip. No check-in.</span></button>`;
+  if(x.st==='blip')return`<button class="rc blip${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, blip"><span class="lab">${lab}</span><span class="mid">${x.c?esc(x.c.note||'Blip. Owned it.'):'Blip. No check-in.'}</span></button>`;
   return`<button class="rc wait${on?' on':''}" data-i="${x.i}" data-rd="${x.d}" aria-label="Day ${x.i+1}, today"><span class="lab" style="text-shadow:none">${lab}</span><span class="mid">Not checked in yet.</span></button>`;
 }
 function railDetail(x,g){
   if(!x)return'';
   const when=`<div class="gtop"><h3 style="font-size:15px">Day ${x.i+1} · ${parse(x.d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</h3>${x.c?`<span>${new Date(x.c.created_at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</span>`:''}</div>`;
   const m=milestone(x.i,g);
-  if(x.c)return`<div class="card" style="margin-top:14px">${m?`<p class="mile">${esc(m)}</p>`:''}${when}${x.c.note?`<p style="margin:10px 0 0;font-size:15px">${esc(x.c.note)}</p>`:''}${seenBlock(x.c,x.i,g)}</div>`;
+  if(x.c)return`<div class="card" style="margin-top:14px">${m&&!x.c.blip?`<p class="mile">${esc(m)}</p>`:''}${when}${x.c.blip?'<p class="bad" style="margin:10px 0 0">Blip. Owned it.</p>':''}${x.c.note?`<p style="margin:10px 0 0;font-size:15px">${esc(x.c.note)}</p>`:''}${seenBlock(x.c,x.i,g)}</div>`;
   return`<div class="card" style="margin-top:14px">${when}<p class="mute" style="margin:8px 0 0">${x.st==='blip'?'Blip. No check-in.':'Not checked in yet.'}</p></div>`;
 }
 function rail(g,ds){
@@ -443,7 +448,7 @@ function render(){
   m.innerHTML=view==='goal'?goalView():view==='new'?newView():view==='crew'?crewView():homeView();
   tick(true);if(view==='goal')railWire();hydrate(-99);
 }
-function openGoal(id){const g=goalsList.find(x=>x.id===id);if(!g)return;view='goal';gid=id;sel=null;draft={note:'',worked:'',didnt:''};
+function openGoal(id){const g=goalsList.find(x=>x.id===id);if(!g)return;view='goal';blipAsk=false;gid=id;sel=null;draft={note:'',worked:'',didnt:'',blipnote:''};
   const t=new Date(),s=parse(g.start),e=parse(endD(g)),r=t<s?s:t>e?e:t;cal={y:r.getFullYear(),m:r.getMonth()};render();scrollTo(0,0)}
 function key(){return today()+view+gid+goalsList.map(g=>days(g).map(x=>x.st[0]).join('')).join('|')}
 function tick(force){
@@ -579,6 +584,12 @@ document.addEventListener('click',async e=>{
     const r=await sb.from('goals').insert({title,why:$('#why').value.trim(),slip:$('#slip').value.trim(),days:len,deadline:$('#dl').value||'21:00',tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'Australia/Perth',start_day:today()}).select('id').single();
     b.disabled=false;if(r.error)return toast(r.error.message);await refresh();openGoal(r.data.id)}
   if(id==='recOpen')openRec();
+  if(id==='blipOpen'){blipAsk=true;render();setTimeout(()=>{const t=$('#blipnote');if(t)t.focus()},50)}
+  if(id==='blipNo'){blipAsk=false;render()}
+  if(id==='blipYes'){const g=goalsList.find(x=>x.id===gid);if(!g)return;e.target.disabled=true;
+    const ins=await sb.from('checkins').insert({goal_id:g.id,day:today(),note:draft.blipnote.trim(),blip:true});
+    if(ins.error){e.target.disabled=false;return toast(ins.error.code==='23505'?'Already logged today.':ins.error.message)}
+    draft.blipnote='';blipAsk=false;sel=today();toast('Blip owned. Tomorrow is your comeback.');refresh()}
   if(id==='rCancel')closeRec();
   if(id==='rFlip'){const was=facing;facing=was==='environment'?'user':'environment';b.disabled=true;if(!await startCam()){facing=was;await startCam();toast('Couldn’t switch camera on this phone.')}b.disabled=false}
   if(id==='mVideo'||id==='mPhoto'){if(id==='mVideo'&&!mime)return toast('This browser can only take photos.');mode=id==='mVideo'?'video':'photo';recBar('live')}
